@@ -9,7 +9,7 @@ Written against v1.4.0.
 ## Example
 
 ```php
-// config/statamic-addon-template.php
+// config/aether-classifieds.php
 return [
     'some_key' => 'value',
 ];
