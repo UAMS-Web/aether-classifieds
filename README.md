@@ -21,6 +21,10 @@ composer require uams-web/aether-classifieds
 
 Statamic discovers the add-on from the package, and it appears under Addons in the Control Panel.
 
+## License
+
+MIT. See [`LICENSE`](LICENSE).
+
 ## Development
 
 Developing against a host application is covered in [the development guide](docs/DEVELOPMENT.md), and the Packagist and Marketplace steps in [the submission checklist](docs/SUBMISSION.md). The decisions behind the add-on are in [`docs/DECISIONS.md`](docs/DECISIONS.md).

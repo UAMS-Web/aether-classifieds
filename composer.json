@@ -5,6 +5,7 @@
         "statamic",
         "statamic-addon"
     ],
+    "license": "MIT",
     "type": "statamic-addon",
     "homepage": "https://github.com/UAMS-Web/aether-classifieds",
     "authors": [
