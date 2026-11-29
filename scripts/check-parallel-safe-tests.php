@@ -85,7 +85,16 @@ declare(strict_types=1);
  *
  * @var array<string, array{rules: list<string>, reason: string}>
  */
-const ALLOWLIST = [];
+const ALLOWLIST = [
+    'tests/Feature/ClassifiedListingWriterTest.php' => [
+        'rules' => ['A'],
+        'reason' => 'Host-bound: this repository has no Feature suite, so the standalone parallel pass never runs the file, and the host that does runs it with its own guard, which does not flag Storage::fake.',
+    ],
+    'tests/Feature/ClassifiedsPostingImagesTest.php' => [
+        'rules' => ['A'],
+        'reason' => 'Host-bound: the same reason as ClassifiedListingWriterTest; the file also declares itself serial in its own docblock for the host run.',
+    ],
+];
 
 /**
  * The rules an {@see ALLOWLIST} row may name: the parallelism rules. Rule E is not

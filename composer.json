@@ -51,6 +51,10 @@
         {
             "type": "vcs",
             "url": "https://github.com/UAMS-Web/patches-orchestra-testbench-core.git"
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/UAMS-Web/patches-statamic-cms.git"
         }
     ],
     "require": {
@@ -67,7 +71,8 @@
         "pestphp/pest-plugin-phpstan": "^5.2",
         "rector/rector": "^2.7",
         "uams-web/patches-orchestra-testbench-core": "^1.1.0",
-        "uams-web/patches-pest-plugin-mutate": "^1.4.0"
+        "uams-web/patches-pest-plugin-mutate": "^1.4.0",
+        "uams-web/patches-statamic-cms": "~1.1.0"
     },
     "config": {
         "sort-packages": true,
@@ -81,8 +86,14 @@
         }
     },
     "scripts": {
-        "post-install-cmd": "@php -r \"is_file('scripts/setup-git-hooks.php') && require 'scripts/setup-git-hooks.php';\"",
-        "post-update-cmd": "@php -r \"is_file('scripts/setup-git-hooks.php') && require 'scripts/setup-git-hooks.php';\"",
+        "post-install-cmd": [
+            "@php -r \"is_file('scripts/setup-git-hooks.php') && require 'scripts/setup-git-hooks.php';\"",
+            "@php .claude/skills/upstream-patch-lifecycle/scripts/ensure-patches-applied.php"
+        ],
+        "post-update-cmd": [
+            "@php -r \"is_file('scripts/setup-git-hooks.php') && require 'scripts/setup-git-hooks.php';\"",
+            "@php .claude/skills/upstream-patch-lifecycle/scripts/ensure-patches-applied.php"
+        ],
         "test": "pest --parallel --testsuite=Unit,Integration",
         "test:tia": "pest --tia --locally",
         "test:serial": "pest --testsuite=Unit,Integration",
