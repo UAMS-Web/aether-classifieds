@@ -35,3 +35,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Keeping classifieds in the host application: it would keep the code on the site's release cycle and out of reuse. Folding it into another Aether add-on: the content model has no dependency on one, and a shared package would couple their releases. Leaving the license unset until legal decides: the other add-ons already ship MIT, and an unlicensed public repository is not reusable.
 
 **Companion.** `UAMS-Web/uams-statamic#1606`, `UAMS-Web/uams-statamic#1608`, `UAMS-Web/aether-classifieds#1`.
+
+## 2026-11-28: What the classifieds move takes, and what it leaves with the host (aether-classifieds#5)
+
+**Decision.** The add-on takes the `classified` collection blueprint, the six board views and the expiry notice view, the nine classes the measurement listed (controller, request, writer, mail, expiry job, computed registrar, `LiveClassifieds` and the two `Support` classes) and the guest-redirect middleware, which only the poster's routes used. Every handle, route name, URL, config key (`classifieds.*`), rate limiter name and scope handle is unchanged. The add-on registers the routes, limiters, scope, computed field and schedule itself. Two config keys are new, `site` (default `inside_classifieds`) and `middleware`, so the add-on carries no host class names or site handles in code. The host keeps the `classifieds` collection and `classified_categories` taxonomy definitions (and the taxonomy blueprint), the site, the images container, and the fieldsets and layout partials the blueprint and views reach by handle.
+
+**Why.** The measurement on `UAMS-Web/uams-statamic#1608` listed nine classes, one blueprint and six views. Of the files that name classifieds, the middleware has no other reader, so leaving it behind would make the add-on's routes depend on a host class. The blueprint reaches host fieldsets by handle, which the page-builder decision keeps for now (`UAMS-Web/aether-page-builder#6`).
+
+**Rejected.** Leaving the middleware in the host and naming it in the add-on's routes: the add-on would not boot without that host class. Moving the `classified_categories` taxonomy blueprint: taxonomies are out of scope for the group moves (`UAMS-Web/uams-statamic#1608`). Requiring the page builder for the two fieldsets: nothing here uses a block or set, and the fieldsets stay with the host.
+
+**Companion.** `UAMS-Web/aether-classifieds#5`, `UAMS-Web/uams-statamic#1618`, `UAMS-Web/uams-statamic#1608`.

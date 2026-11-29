@@ -47,7 +47,7 @@ Skills: [`code-quality`](.claude/skills/code-quality/SKILL.md), [`decision-log`]
 
 ## About this repository
 
-A Statamic add-on (`uams-web/aether-classifieds`, namespace `UAMSWeb\Aether\Classifieds`). It holds classified listings, being moved out of the UAMS site's host application (`UAMS-Web/uams-statamic#1606`, `UAMS-Web/uams-statamic#1608`); the skeleton has no features yet. It is a Composer library with no `artisan`, `.env`, database or front end of its own; a host application boots it through `extra.laravel.providers`. The `statamic-package-conventions` skill covers what that changes.
+A Statamic add-on (`uams-web/aether-classifieds`, namespace `UAMSWeb\Aether\Classifieds`). It serves the classifieds board moved out of the UAMS site's host application (`UAMS-Web/uams-statamic#1606`, `UAMS-Web/uams-statamic#1608`): the `classifieds` collection's blueprint, the board's views, the poster's `my-listings` routes, the rate limiters, the `live_classifieds` scope, the `is_expired` computed field and the expiry job. The host keeps the collection and taxonomy definitions, the site, the images container and the layout partials the views render through. It is a Composer library with no `artisan`, `.env`, database or front end of its own; a host application boots it through `extra.laravel.providers`. The `statamic-package-conventions` skill covers what that changes.
 
 ### Commands
 

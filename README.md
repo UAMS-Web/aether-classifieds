@@ -1,10 +1,10 @@
 # Classifieds for Statamic
 
-A Statamic add-on that will hold classified listings: the classifieds content model and the Control Panel and front-end tooling around it. The code is being moved out of the UAMS site's host application (`UAMS-Web/uams-statamic#1606` and `UAMS-Web/uams-statamic#1608` record the decision), so this repository currently holds the add-on's skeleton and nothing else.
+A Statamic add-on that serves a classifieds board: the `classifieds` collection's blueprint, the board's templates, the signed-in poster's pages (post, edit and remove a listing), the posting rate limits, and the job that unpublishes and announces expired listings. The code was moved out of the UAMS site's host application (`UAMS-Web/uams-statamic#1606` and `UAMS-Web/uams-statamic#1608` record the decision), and every handle, route and route name is unchanged.
 
 ## Status
 
-Not released. The package registers its service provider and has no features yet. Nothing here is installable from Packagist. The floors it will need are under [Requirements](#requirements).
+Not released. Nothing here is installable from Packagist yet. The floors it needs are under [Requirements](#requirements).
 
 ## Requirements
 
@@ -20,6 +20,36 @@ composer require uams-web/aether-classifieds
 ```
 
 Statamic discovers the add-on from the package, and it appears under Addons in the Control Panel.
+
+## What it serves
+
+- **The `classified` blueprint** for the `classifieds` collection, read from the add-on in place of the host's `resources/blueprints/collections/classifieds/`. A blueprint saved in the Control Panel is written to the host's `resources/blueprints/vendor/collections/classifieds/`, which wins. Serving a collection's blueprint from an add-on needs the `statamic/cms` patch in `UAMS-Web/patches-statamic-cms` (`statamic-blueprint-namespace-slash.patch`, upstream `statamic/cms#15881`) until Statamic ships the fix.
+- **The board's templates**: `classifieds/index`, `show`, `my_listings`, `post_form`, `_card` and `_listing`, and the expiry notice `emails/classifieds/listing-expired`. They are added after the host's views, so a host copy of any of them wins.
+- **The poster's pages** under `<classifieds site URL>/my-listings`, named `classifieds.listings.index`, `create`, `store`, `edit`, `update` and `destroy`, registered ahead of Statamic's catch-all.
+- **The `classifieds-post` and `classifieds-edit` rate limiters**, keyed by account and then by address.
+- **The `live_classifieds` query scope** and the `is_expired` computed field, which share one definition of expiry.
+- **The expiry job**, `UnpublishExpiredClassifieds`, scheduled in the display timezone.
+
+## What the host keeps
+
+The host owns the content and the pieces the board renders through:
+
+- the `classifieds` collection and the `classified_categories` taxonomy definitions, and the taxonomy's blueprint;
+- the site the pages belong to (`inside_classifieds` by default);
+- the `images` asset container the poster's uploads go to;
+- the fieldsets the blueprint imports (`uamsweb_common` and `uamsweb_common_images`) and the layout partials the templates render through (`layout/article`, `layout/entry-content` and `page_builder/components/container_row`).
+
+A host that adopts the add-on removes its own copies of what the add-on now registers, in the same change that requires it: the `my-listings` route group in `routes/web.php`, the `classifieds-post` and `classifieds-edit` limiters, the expiry schedule in `routes/console.php`, the `is_expired` registration in the host's computed-properties provider, and the moved classes, views, config file and collection blueprint. Left in place they register twice, and Laravel refuses `php artisan route:cache` while two routes share a name. The host also carries `uams-web/patches-statamic-cms` (`~1.1.0` for `statamic/cms` 6.40.0) before it deletes its blueprint copy, because only a root package's patches apply.
+
+## Configuration
+
+The defaults merge under the `classifieds` config key. Publish them to change them:
+
+```sh
+php artisan vendor:publish --tag=aether-classifieds-config
+```
+
+`listing_days`, `images`, `throttle` and `expiry` are described in [`config/classifieds.php`](config/classifieds.php). `site` names the site the poster's pages belong to, and `middleware` lists what runs before them (by default `statamic.web`, then a redirect of a visitor who is not signed in to the front-end login page).
 
 ## License
 
