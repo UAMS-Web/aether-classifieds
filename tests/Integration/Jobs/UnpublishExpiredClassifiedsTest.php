@@ -35,18 +35,18 @@ use UAMSWeb\Aether\Classifieds\Scopes\LiveClassifieds;
  *
  * @command  vendor/bin/pest tests/Integration/Jobs/UnpublishExpiredClassifiedsTest.php
  */
-const EXPIRY_TEST_PREFIX = 'zz-classifieds-expiry-test-';
+const GATE_EXPIRY_PREFIX = 'zz-classifieds-expiry-test-';
 
-const EXPIRY_TEST_SITE = 'inside_classifieds';
+const GATE_EXPIRY_SITE = 'inside_classifieds';
 
 /** The address of the account a notified fixture listing belongs to. */
-const EXPIRY_TEST_ACCOUNT_EMAIL = 'zz-classifieds-expiry-test@example.com';
+const GATE_EXPIRY_ACCOUNT_EMAIL = 'zz-classifieds-expiry-test@example.com';
 
 /** An account address the users repository stores but Symfony refuses to send to. */
-const EXPIRY_TEST_MALFORMED_EMAIL = 'zz-classifieds-expiry-test malformed';
+const GATE_EXPIRY_MALFORMED_EMAIL = 'zz-classifieds-expiry-test malformed';
 
 /** Remove every fixture listing this file saved. */
-function tearDownExpiryFixtures(): void
+function tearDownExpiryFixturesGate(): void
 {
     /** @var EntryQueryBuilder $query */
     $query = Entry::query();
@@ -56,7 +56,7 @@ function tearDownExpiryFixtures(): void
     $entries = $query->get();
 
     $entries
-        ->filter(fn (StatamicEntry $entry): bool => str_starts_with(expiryFixtureSlug($entry), EXPIRY_TEST_PREFIX))
+        ->filter(fn (StatamicEntry $entry): bool => str_starts_with(expiryFixtureSlugGate($entry), GATE_EXPIRY_PREFIX))
         ->each(fn (StatamicEntry $entry) => $entry->delete());
 }
 
@@ -65,7 +65,7 @@ function tearDownExpiryFixtures(): void
  *
  * @param  StatamicEntry  $entry  The listing.
  */
-function expiryFixtureSlug(StatamicEntry $entry): string
+function expiryFixtureSlugGate(StatamicEntry $entry): string
 {
     $slug = $entry->slug();
 
@@ -73,9 +73,9 @@ function expiryFixtureSlug(StatamicEntry $entry): string
 }
 
 /** Remove the fixture accounts, found by their addresses. */
-function tearDownExpiryAccount(): void
+function tearDownExpiryAccountGate(): void
 {
-    foreach ([EXPIRY_TEST_ACCOUNT_EMAIL, EXPIRY_TEST_MALFORMED_EMAIL] as $email) {
+    foreach ([GATE_EXPIRY_ACCOUNT_EMAIL, GATE_EXPIRY_MALFORMED_EMAIL] as $email) {
         $user = User::findByEmail($email);
 
         if ($user instanceof FileStatamicUser) {
@@ -89,7 +89,7 @@ function tearDownExpiryAccount(): void
  *
  * @param  string  $email  The account's address.
  */
-function makeExpiryAccount(string $email = EXPIRY_TEST_ACCOUNT_EMAIL): string
+function makeExpiryAccountGate(string $email = GATE_EXPIRY_ACCOUNT_EMAIL): string
 {
     $id = (string) Str::uuid();
 
@@ -114,7 +114,7 @@ function makeExpiryAccount(string $email = EXPIRY_TEST_ACCOUNT_EMAIL): string
  * @param  bool  $published  Whether the listing is published.
  * @param  string|null  $account  The id of the account that owns the listing, if any.
  */
-function makeExpiryFixture(
+function makeExpiryFixtureGate(
     string $slugSuffix,
     ?string $expirationDate,
     bool $published = true,
@@ -123,8 +123,8 @@ function makeExpiryFixture(
     /** @var StatamicEntry $entry */
     $entry = Entry::make();
     $entry->collection('classifieds');
-    $entry->locale(EXPIRY_TEST_SITE);
-    $entry->slug(EXPIRY_TEST_PREFIX.$slugSuffix);
+    $entry->locale(GATE_EXPIRY_SITE);
+    $entry->slug(GATE_EXPIRY_PREFIX.$slugSuffix);
     $entry->published($published);
     $entry->date(Carbon::now()->subMonth());
     $entry->data([
@@ -151,7 +151,7 @@ function makeExpiryFixture(
  * @param  callable(StatamicEntry): bool  $keep  Which fixtures to return.
  * @return list<string>
  */
-function expiryFixtureSlugs(callable $keep): array
+function expiryFixtureSlugsGate(callable $keep): array
 {
     /** @var EntryQueryBuilder $query */
     $query = Entry::query();
@@ -162,9 +162,9 @@ function expiryFixtureSlugs(callable $keep): array
 
     /** @var list<string> $slugs */
     $slugs = $entries
-        ->filter(fn (StatamicEntry $entry): bool => str_starts_with(expiryFixtureSlug($entry), EXPIRY_TEST_PREFIX))
+        ->filter(fn (StatamicEntry $entry): bool => str_starts_with(expiryFixtureSlugGate($entry), GATE_EXPIRY_PREFIX))
         ->filter($keep)
-        ->map(fn (StatamicEntry $entry): string => expiryFixtureSlug($entry))
+        ->map(fn (StatamicEntry $entry): string => expiryFixtureSlugGate($entry))
         ->sort()
         ->values()
         ->all();
@@ -177,9 +177,9 @@ function expiryFixtureSlugs(callable $keep): array
  *
  * @return list<string>
  */
-function publishedExpiryFixtures(): array
+function publishedExpiryFixturesGate(): array
 {
-    return expiryFixtureSlugs(fn (StatamicEntry $entry): bool => $entry->published() === true);
+    return expiryFixtureSlugsGate(fn (StatamicEntry $entry): bool => $entry->published() === true);
 }
 
 /**
@@ -187,7 +187,7 @@ function publishedExpiryFixtures(): array
  *
  * @return list<string>
  */
-function liveExpiryFixtures(): array
+function liveExpiryFixturesGate(): array
 {
     /** @var EntryQueryBuilder $query */
     $query = Entry::query();
@@ -200,8 +200,8 @@ function liveExpiryFixtures(): array
 
     /** @var list<string> $slugs */
     $slugs = $entries
-        ->map(fn (StatamicEntry $entry): string => expiryFixtureSlug($entry))
-        ->filter(fn (string $slug): bool => str_starts_with($slug, EXPIRY_TEST_PREFIX))
+        ->map(fn (StatamicEntry $entry): string => expiryFixtureSlugGate($entry))
+        ->filter(fn (string $slug): bool => str_starts_with($slug, GATE_EXPIRY_PREFIX))
         ->sort()
         ->values()
         ->all();
@@ -216,14 +216,14 @@ beforeEach(function (): void {
     bootClassifiedsSite();
     config(['statamic.system.display_timezone' => 'America/Chicago']);
 
-    Site::setCurrent(EXPIRY_TEST_SITE);
-    tearDownExpiryFixtures();
-    tearDownExpiryAccount();
+    Site::setCurrent(GATE_EXPIRY_SITE);
+    tearDownExpiryFixturesGate();
+    tearDownExpiryAccountGate();
 });
 
 afterEach(function (): void {
-    tearDownExpiryFixtures();
-    tearDownExpiryAccount();
+    tearDownExpiryFixturesGate();
+    tearDownExpiryAccountGate();
     Carbon::setTestNow();
 });
 
@@ -239,14 +239,14 @@ it('leaves an entry in another collection published, whatever its expiration dat
     /** @var StatamicEntry $post */
     $post = Entry::make();
     $post->collection('posts');
-    $post->locale(EXPIRY_TEST_SITE);
-    $post->slug(EXPIRY_TEST_PREFIX.'post');
+    $post->locale(GATE_EXPIRY_SITE);
+    $post->slug(GATE_EXPIRY_PREFIX.'post');
     $post->published(true);
     $post->date(Carbon::now()->subMonth());
     $post->data(['title' => 'Not a Listing', 'expiration_date' => '2026-06-14']);
     $post->saveQuietly();
 
-    $expired = makeExpiryFixture('expired', '2026-06-14');
+    $expired = makeExpiryFixtureGate('expired', '2026-06-14');
 
     try {
         app()->call([new UnpublishExpiredClassifieds, 'handle']);
@@ -265,36 +265,36 @@ it('leaves an entry in another collection published, whatever its expiration dat
 });
 
 it('unpublishes a listing whose expiration date has passed, and leaves one expiring today published', function (): void {
-    makeExpiryFixture('expired', '2026-06-14');
-    makeExpiryFixture('today', '2026-06-15');
-    makeExpiryFixture('future', '2026-06-22');
-    makeExpiryFixture('undated', null);
+    makeExpiryFixtureGate('expired', '2026-06-14');
+    makeExpiryFixtureGate('today', '2026-06-15');
+    makeExpiryFixtureGate('future', '2026-06-22');
+    makeExpiryFixtureGate('undated', null);
 
     // The positive control: before the job runs, every fixture is published
-    expect(publishedExpiryFixtures())->toHaveCount(4);
+    expect(publishedExpiryFixturesGate())->toHaveCount(4);
 
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
-    expect(publishedExpiryFixtures())->toBe([
-        EXPIRY_TEST_PREFIX.'future',
-        EXPIRY_TEST_PREFIX.'today',
-        EXPIRY_TEST_PREFIX.'undated',
+    expect(publishedExpiryFixturesGate())->toBe([
+        GATE_EXPIRY_PREFIX.'future',
+        GATE_EXPIRY_PREFIX.'today',
+        GATE_EXPIRY_PREFIX.'undated',
     ]);
 });
 
 it('agrees with the board index on which listings are still live', function (string $now): void {
     Carbon::setTestNow(Carbon::parse($now, 'UTC'));
 
-    makeExpiryFixture('long-past', '2026-05-01');
-    makeExpiryFixture('yesterday', '2026-06-14');
-    makeExpiryFixture('the-day', '2026-06-15');
-    makeExpiryFixture('tomorrow', '2026-06-16');
-    makeExpiryFixture('undated', null);
+    makeExpiryFixtureGate('long-past', '2026-05-01');
+    makeExpiryFixtureGate('yesterday', '2026-06-14');
+    makeExpiryFixtureGate('the-day', '2026-06-15');
+    makeExpiryFixtureGate('tomorrow', '2026-06-16');
+    makeExpiryFixtureGate('undated', null);
 
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
     // The job and the board index read the same fixtures, and must keep the same set
-    expect(publishedExpiryFixtures())->toBe(liveExpiryFixtures());
+    expect(publishedExpiryFixturesGate())->toBe(liveExpiryFixturesGate());
 })->with([
     'noon in Little Rock' => ['2026-06-15 17:00:00'],
     'the evening of the 15th in Little Rock, already the 16th in UTC' => ['2026-06-16 02:00:00'],
@@ -305,16 +305,16 @@ it('keeps a listing published through the evening of its expiration date in Litt
     // 21:00 on the 15th in Little Rock is 02:00 on the 16th in UTC
     Carbon::setTestNow(Carbon::parse('2026-06-16 02:00:00', 'UTC'));
 
-    makeExpiryFixture('evening', '2026-06-15');
+    makeExpiryFixtureGate('evening', '2026-06-15');
 
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
-    expect(publishedExpiryFixtures())->toBe([EXPIRY_TEST_PREFIX.'evening']);
+    expect(publishedExpiryFixturesGate())->toBe([GATE_EXPIRY_PREFIX.'evening']);
 });
 
 it('leaves an already unpublished listing unpublished and unsaved', function (): void {
-    $draft = makeExpiryFixture('draft', '2026-06-14', published: false);
-    $expired = makeExpiryFixture('expired', '2026-06-14');
+    $draft = makeExpiryFixtureGate('draft', '2026-06-14', published: false);
+    $expired = makeExpiryFixtureGate('expired', '2026-06-14');
 
     // Count saves by entry id. A modification time would read the real file clock, so a
     // second save inside the same second would pass unnoticed.
@@ -340,8 +340,8 @@ it('leaves an already unpublished listing unpublished and unsaved', function ():
 it("tells an expired listing's account holder once, at the account's address", function (): void {
     Mail::fake();
 
-    $account = makeExpiryAccount();
-    $expired = makeExpiryFixture('owned', '2026-06-14', account: $account);
+    $account = makeExpiryAccountGate();
+    $expired = makeExpiryFixtureGate('owned', '2026-06-14', account: $account);
 
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
@@ -349,7 +349,7 @@ it("tells an expired listing's account holder once, at the account's address", f
     Mail::assertSent(ClassifiedListingExpired::class, 1);
     Mail::assertSent(
         ClassifiedListingExpired::class,
-        fn (ClassifiedListingExpired $mail): bool => $mail->hasTo(EXPIRY_TEST_ACCOUNT_EMAIL)
+        fn (ClassifiedListingExpired $mail): bool => $mail->hasTo(GATE_EXPIRY_ACCOUNT_EMAIL)
             && ! $mail->hasTo('sulu@example.com')
             && $mail->listingTitle === 'Listing owned',
     );
@@ -364,7 +364,7 @@ it("tells an expired listing's account holder once, at the account's address", f
 it('sends nothing for an expired listing with no account, as for every imported one', function (): void {
     Mail::fake();
 
-    $expired = makeExpiryFixture('unowned', '2026-06-14');
+    $expired = makeExpiryFixtureGate('unowned', '2026-06-14');
 
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
@@ -380,9 +380,9 @@ it('sends nothing for an expired listing with no account, as for every imported 
 it('sends no notice before a listing expires', function (): void {
     Mail::fake();
 
-    $account = makeExpiryAccount();
-    makeExpiryFixture('due-today', '2026-06-15', account: $account);
-    makeExpiryFixture('due-later', '2026-06-22', account: $account);
+    $account = makeExpiryAccountGate();
+    makeExpiryFixtureGate('due-today', '2026-06-15', account: $account);
+    makeExpiryFixtureGate('due-later', '2026-06-22', account: $account);
 
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
@@ -392,8 +392,8 @@ it('sends no notice before a listing expires', function (): void {
 it('does not notify a listing twice for the same expiration date, and does for a new one', function (): void {
     Mail::fake();
 
-    $account = makeExpiryAccount();
-    $listing = makeExpiryFixture('republished', '2026-06-14', account: $account);
+    $account = makeExpiryAccountGate();
+    $listing = makeExpiryFixtureGate('republished', '2026-06-14', account: $account);
 
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
@@ -425,20 +425,20 @@ it('does not notify a listing twice for the same expiration date, and does for a
 it('reads an account stored as a one-item list, as the users fieldtype can save it', function (): void {
     Mail::fake();
 
-    $account = makeExpiryAccount();
-    $listing = makeExpiryFixture('listed-account', '2026-06-14');
+    $account = makeExpiryAccountGate();
+    $listing = makeExpiryFixtureGate('listed-account', '2026-06-14');
     $listing->set('account', [$account]);
     $listing->save();
 
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
-    Mail::assertSent(ClassifiedListingExpired::class, fn (ClassifiedListingExpired $mail): bool => $mail->hasTo(EXPIRY_TEST_ACCOUNT_EMAIL));
+    Mail::assertSent(ClassifiedListingExpired::class, fn (ClassifiedListingExpired $mail): bool => $mail->hasTo(GATE_EXPIRY_ACCOUNT_EMAIL));
 });
 
 it("sends nothing, and does not fail, when the listing's account no longer exists", function (): void {
     Mail::fake();
 
-    $expired = makeExpiryFixture('deleted-account', '2026-06-14', account: (string) Str::uuid());
+    $expired = makeExpiryFixtureGate('deleted-account', '2026-06-14', account: (string) Str::uuid());
 
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
@@ -452,8 +452,8 @@ it("sends nothing, and does not fail, when the listing's account no longer exist
 it('names a listing with no title as empty rather than inventing one', function (): void {
     Mail::fake();
 
-    $account = makeExpiryAccount();
-    $listing = makeExpiryFixture('untitled', '2026-06-14', account: $account);
+    $account = makeExpiryAccountGate();
+    $listing = makeExpiryFixtureGate('untitled', '2026-06-14', account: $account);
     $listing->remove('title');
     $listing->save();
 
@@ -465,10 +465,10 @@ it('names a listing with no title as empty rather than inventing one', function 
 it('logs how many listings it unpublished and how many it notified', function (): void {
     Mail::fake();
 
-    $account = makeExpiryAccount();
-    makeExpiryFixture('logged-owned', '2026-06-14', account: $account);
-    makeExpiryFixture('logged-unowned', '2026-06-14');
-    makeExpiryFixture('logged-live', '2026-06-22', account: $account);
+    $account = makeExpiryAccountGate();
+    makeExpiryFixtureGate('logged-owned', '2026-06-14', account: $account);
+    makeExpiryFixtureGate('logged-unowned', '2026-06-14');
+    makeExpiryFixtureGate('logged-live', '2026-06-22', account: $account);
 
     /** @var list<array{message: string, context: array<string, mixed>}> $logged */
     $logged = [];
@@ -491,9 +491,9 @@ it('logs how many listings it unpublished and how many it notified', function ()
 it('logs a failed send, keeps the listing marked, and carries on with the next listing', function (): void {
     Mail::shouldReceive('to')->twice()->andThrow(new TransportException('mail server unavailable'));
 
-    $account = makeExpiryAccount();
-    $first = makeExpiryFixture('failed-first', '2026-06-14', account: $account);
-    $second = makeExpiryFixture('failed-second', '2026-06-14', account: $account);
+    $account = makeExpiryAccountGate();
+    $first = makeExpiryFixtureGate('failed-first', '2026-06-14', account: $account);
+    $second = makeExpiryFixtureGate('failed-second', '2026-06-14', account: $account);
 
     /** @var list<array{message: string, context: array<string, mixed>}> $logged */
     $logged = [];
@@ -524,8 +524,8 @@ it('logs a malformed account address and still notifies the next listing', funct
     // send would; Mail::fake() never builds one, and could not see this failure
     Config::set('mail.default', 'array');
 
-    $malformed = makeExpiryFixture('malformed-address', '2026-06-14', account: makeExpiryAccount(EXPIRY_TEST_MALFORMED_EMAIL));
-    makeExpiryFixture('good-address', '2026-06-14', account: makeExpiryAccount());
+    $malformed = makeExpiryFixtureGate('malformed-address', '2026-06-14', account: makeExpiryAccountGate(GATE_EXPIRY_MALFORMED_EMAIL));
+    makeExpiryFixtureGate('good-address', '2026-06-14', account: makeExpiryAccountGate());
 
     /** @var list<array{message: string, context: array<string, mixed>}> $logged */
     $logged = [];
@@ -549,7 +549,7 @@ it('logs a malformed account address and still notifies the next listing', funct
         }
     }
 
-    expect($recipients)->toBe([EXPIRY_TEST_ACCOUNT_EMAIL])
+    expect($recipients)->toBe([GATE_EXPIRY_ACCOUNT_EMAIL])
         ->and(data_get(collect($logged)->firstWhere('message', 'Could not send a classified listing expiry notice.'), 'context.listing'))->toBe($malformed->id())
         ->and(data_get(collect($logged)->firstWhere('message', 'Unpublished expired classified listings.'), 'context.notified'))->toBe(1);
 });
