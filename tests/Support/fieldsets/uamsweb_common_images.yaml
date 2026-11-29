@@ -1,0 +1,6 @@
+fields:
+  -
+    handle: image
+    field:
+      type: assets
+      max_files: 1

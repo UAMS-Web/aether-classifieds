@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Classifieds\Tests;
 
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\Classifieds\ServiceProvider;
@@ -20,6 +21,31 @@ abstract class TestCase extends AddonTestCase
      * @var string Class name of this add-on's service provider.
      */
     protected string $addonServiceProvider = ServiceProvider::class;
+
+    /**
+     * Where each Stache store keeps its files, below the test's content root.
+     *
+     * @var array<string, string>
+     */
+    private const array CONTENT_DIRECTORIES = [
+        'taxonomies' => 'taxonomies',
+        'terms' => 'taxonomies',
+        'collections' => 'collections',
+        'entries' => 'collections',
+        'navigation' => 'navigation',
+        'globals' => 'globals',
+        'global-variables' => 'globals',
+        'asset-containers' => 'assets',
+        'nav-trees' => 'structures/navigation',
+        'collection-trees' => 'structures/collections',
+        'form-submissions' => 'submissions',
+        'users' => 'users',
+    ];
+
+    /**
+     * The temporary directory holding this test's content, set while the environment is configured.
+     */
+    private ?string $contentRoot = null;
 
     /**
      * Give each parallel worker its own license-check cache, after Statamic's
@@ -48,6 +74,27 @@ abstract class TestCase extends AddonTestCase
         $path = self::outpostCachePath($_SERVER['TEST_TOKEN'] ?? null);
         if ($path !== null) {
             $app['config']->set('cache.stores.outpost.path', $path);
+        }
+
+        // Keep every Stache store in this test's own temporary directory
+        $this->contentRoot = sys_get_temp_dir().DIRECTORY_SEPARATOR.'aether-classifieds-'.getmypid().'-'.uniqid();
+        $root = str_replace(DIRECTORY_SEPARATOR, '/', $this->contentRoot);
+
+        foreach (self::CONTENT_DIRECTORIES as $store => $directory) {
+            $app['config']->set("statamic.stache.stores.{$store}.directory", $root.'/'.$directory);
+        }
+    }
+
+    /**
+     * Remove this test's temporary content directory.
+     */
+    #[\Override]
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+
+        if ($this->contentRoot !== null && is_dir($this->contentRoot)) {
+            (new Filesystem)->deleteDirectory($this->contentRoot);
         }
     }
 
