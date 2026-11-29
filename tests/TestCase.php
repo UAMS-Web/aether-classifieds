@@ -77,7 +77,7 @@ abstract class TestCase extends AddonTestCase
         }
 
         // Keep every Stache store in this test's own temporary directory
-        $this->contentRoot = sys_get_temp_dir().DIRECTORY_SEPARATOR.'aether-classifieds-'.bin2hex(random_bytes(6));
+        $this->contentRoot = sys_get_temp_dir().DIRECTORY_SEPARATOR.'aether-classifieds-'.getmypid().'-'.uniqid();
         $root = str_replace(DIRECTORY_SEPARATOR, '/', $this->contentRoot);
 
         foreach (self::CONTENT_DIRECTORIES as $store => $directory) {
