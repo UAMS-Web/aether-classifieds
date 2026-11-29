@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Composer\InstalledVersions;
+use Composer\Semver\VersionParser;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\In;
@@ -181,6 +183,11 @@ it('refuses markup in a title with its own message', function (string $title, bo
 
 // EmailValidator 4.0.5 (its pull request 428) refuses bytes after a domain literal
 it('checks a contact email address, domain literals included', function (string $email, bool $passes): void {
+    // The lowest supported release predates the fix, so it still accepts text after a domain literal
+    if (! $passes && ! InstalledVersions::satisfies(new VersionParser, 'egulias/email-validator', '>=4.0.5')) {
+        $this->markTestSkipped('egulias/email-validator below 4.0.5 accepts text after a domain literal.');
+    }
+
     AssetContainers::shouldReceive('find')->andReturnNull();
     $request = new ClassifiedListingRequest;
     $validator = Validator::make(
