@@ -72,7 +72,7 @@
         "rector/rector": "^2.7",
         "uams-web/patches-orchestra-testbench-core": "^1.1.0",
         "uams-web/patches-pest-plugin-mutate": "^1.4.0",
-        "uams-web/patches-statamic-cms": "~1.1.0"
+        "uams-web/patches-statamic-cms": "~1.4.0"
     },
     "config": {
         "sort-packages": true,
