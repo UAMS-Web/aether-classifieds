@@ -86,6 +86,14 @@ declare(strict_types=1);
  * @var array<string, array{rules: list<string>, reason: string}>
  */
 const ALLOWLIST = [
+    'tests/Pest.php' => [
+        'rules' => ['A'],
+        'reason' => 'bootClassifiedsSite() reroots the faked `images` disk to a directory with a uniqid() suffix, so no other worker shares or cleans it.',
+    ],
+    'tests/Integration/Services/ClassifiedListingWriterTest.php' => [
+        'rules' => ['A'],
+        'reason' => 'The faked `files` disk is rerooted to a directory with a uniqid() suffix, so no other worker shares or cleans it.',
+    ],
     'tests/Feature/ClassifiedListingWriterTest.php' => [
         'rules' => ['A'],
         'reason' => 'Host-bound: this repository has no Feature suite, so the standalone parallel pass never runs the file, and the host that does runs it with its own guard, which does not flag Storage::fake.',
