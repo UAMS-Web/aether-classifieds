@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Statamic\Auth\File\User as FileStatamicUser;
+use Statamic\Entries\Entry as StatamicEntry;
 use Statamic\Events\EntrySaved;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
@@ -64,20 +65,20 @@ function tearDownExpiryFixtures(): void
     $query = Entry::query();
     $query->where('collection', 'classifieds');
 
-    /** @var Illuminate\Support\Collection<int, Statamic\Entries\Entry> $entries */
+    /** @var Illuminate\Support\Collection<int, StatamicEntry> $entries */
     $entries = $query->get();
 
     $entries
-        ->filter(fn (Statamic\Entries\Entry $entry): bool => str_starts_with(expiryFixtureSlug($entry), EXPIRY_TEST_PREFIX))
-        ->each(fn (Statamic\Entries\Entry $entry) => $entry->delete());
+        ->filter(fn (StatamicEntry $entry): bool => str_starts_with(expiryFixtureSlug($entry), EXPIRY_TEST_PREFIX))
+        ->each(fn (StatamicEntry $entry) => $entry->delete());
 }
 
 /**
  * An entry's slug as a string, empty when it has none.
  *
- * @param  Statamic\Entries\Entry  $entry  The listing.
+ * @param  StatamicEntry  $entry  The listing.
  */
-function expiryFixtureSlug(Statamic\Entries\Entry $entry): string
+function expiryFixtureSlug(StatamicEntry $entry): string
 {
     $slug = $entry->slug();
 
@@ -131,8 +132,8 @@ function makeExpiryFixture(
     ?string $expirationDate,
     bool $published = true,
     ?string $account = null,
-): Statamic\Entries\Entry {
-    /** @var Statamic\Entries\Entry $entry */
+): StatamicEntry {
+    /** @var StatamicEntry $entry */
     $entry = Entry::make();
     $entry->collection('classifieds');
     $entry->locale(EXPIRY_TEST_SITE);
@@ -160,7 +161,7 @@ function makeExpiryFixture(
 /**
  * This file's fixture slugs, filtered by a predicate and sorted.
  *
- * @param  callable(Statamic\Entries\Entry): bool  $keep  Which fixtures to return.
+ * @param  callable(StatamicEntry): bool  $keep  Which fixtures to return.
  * @return list<string>
  */
 function expiryFixtureSlugs(callable $keep): array
@@ -169,14 +170,14 @@ function expiryFixtureSlugs(callable $keep): array
     $query = Entry::query();
     $query->where('collection', 'classifieds');
 
-    /** @var Illuminate\Support\Collection<int, Statamic\Entries\Entry> $entries */
+    /** @var Illuminate\Support\Collection<int, StatamicEntry> $entries */
     $entries = $query->get();
 
     /** @var list<string> $slugs */
     $slugs = $entries
-        ->filter(fn (Statamic\Entries\Entry $entry): bool => str_starts_with(expiryFixtureSlug($entry), EXPIRY_TEST_PREFIX))
+        ->filter(fn (StatamicEntry $entry): bool => str_starts_with(expiryFixtureSlug($entry), EXPIRY_TEST_PREFIX))
         ->filter($keep)
-        ->map(fn (Statamic\Entries\Entry $entry): string => expiryFixtureSlug($entry))
+        ->map(fn (StatamicEntry $entry): string => expiryFixtureSlug($entry))
         ->sort()
         ->values()
         ->all();
@@ -191,7 +192,7 @@ function expiryFixtureSlugs(callable $keep): array
  */
 function publishedExpiryFixtures(): array
 {
-    return expiryFixtureSlugs(fn (Statamic\Entries\Entry $entry): bool => $entry->published() === true);
+    return expiryFixtureSlugs(fn (StatamicEntry $entry): bool => $entry->published() === true);
 }
 
 /**
@@ -207,12 +208,12 @@ function liveExpiryFixtures(): array
 
     app(LiveClassifieds::class)->apply($query, []);
 
-    /** @var Illuminate\Support\Collection<int, Statamic\Entries\Entry> $entries */
+    /** @var Illuminate\Support\Collection<int, StatamicEntry> $entries */
     $entries = $query->get();
 
     /** @var list<string> $slugs */
     $slugs = $entries
-        ->map(fn (Statamic\Entries\Entry $entry): string => expiryFixtureSlug($entry))
+        ->map(fn (StatamicEntry $entry): string => expiryFixtureSlug($entry))
         ->filter(fn (string $slug): bool => str_starts_with($slug, EXPIRY_TEST_PREFIX))
         ->sort()
         ->values()
@@ -251,7 +252,7 @@ it('leaves an entry in another collection published, whatever its expiration dat
     // A post on the same site carrying an `expiration_date` the shared definition calls
     // expired. Only the job's `collection` filter keeps it out: without that filter the
     // job reads every published entry on the site and unpublishes this one too (UAMS-Web/uams-statamic-archive#2550).
-    /** @var Statamic\Entries\Entry $post */
+    /** @var StatamicEntry $post */
     $post = Entry::make();
     $post->collection('posts');
     $post->locale(EXPIRY_TEST_SITE);
@@ -266,9 +267,9 @@ it('leaves an entry in another collection published, whatever its expiration dat
     try {
         app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
-        /** @var Statamic\Entries\Entry $reloadedPost */
+        /** @var StatamicEntry $reloadedPost */
         $reloadedPost = Entry::find($post->id());
-        /** @var Statamic\Entries\Entry $reloadedListing */
+        /** @var StatamicEntry $reloadedListing */
         $reloadedListing = Entry::find($expired->id());
 
         // The expired listing is the positive control: the job did run and unpublish.
@@ -337,14 +338,14 @@ it('leaves an already unpublished listing unpublished and unsaved', function ():
     Event::listen(EntrySaved::class, function (EntrySaved $event) use (&$saved): void {
         $entry = $event->entry;
 
-        if ($entry instanceof Statamic\Entries\Entry) {
+        if ($entry instanceof StatamicEntry) {
             $saved[] = $entry->id();
         }
     });
 
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
-    /** @var Statamic\Entries\Entry $reloaded */
+    /** @var StatamicEntry $reloaded */
     $reloaded = Entry::find($draft->id());
 
     // The published expired listing is the positive control: the listener does see a save
@@ -385,7 +386,7 @@ it("tells an expired listing's account holder once, at the account's address", f
             && $mail->listingTitle === 'Listing owned',
     );
 
-    /** @var Statamic\Entries\Entry $reloaded */
+    /** @var StatamicEntry $reloaded */
     $reloaded = Entry::find($expired->id());
 
     expect($reloaded->published())->toBeFalse()
@@ -409,7 +410,7 @@ it('sends nothing for an expired listing with no account, as for every imported 
 
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
-    /** @var Statamic\Entries\Entry $reloaded */
+    /** @var StatamicEntry $reloaded */
     $reloaded = Entry::find($expired->id());
 
     // The unpublish is the positive control: the job did reach this listing
@@ -439,14 +440,14 @@ it('does not notify a listing twice for the same expiration date, and does for a
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
     // Republished with the same expiration date: the next run unpublishes it again
-    /** @var Statamic\Entries\Entry $reloaded */
+    /** @var StatamicEntry $reloaded */
     $reloaded = Entry::find($listing->id());
     $reloaded->published(true);
     $reloaded->save();
 
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
-    /** @var Statamic\Entries\Entry $again */
+    /** @var StatamicEntry $again */
     $again = Entry::find($listing->id());
 
     expect($again->published())->toBeFalse();
@@ -483,7 +484,7 @@ it("sends nothing, and does not fail, when the listing's account no longer exist
 
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
-    /** @var Statamic\Entries\Entry $reloaded */
+    /** @var StatamicEntry $reloaded */
     $reloaded = Entry::find($expired->id());
 
     expect($reloaded->published())->toBeFalse();
@@ -545,7 +546,7 @@ it('logs a failed send, keeps the listing marked, and carries on with the next l
     app()->call([new UnpublishExpiredClassifieds, 'handle']);
 
     foreach ([$first, $second] as $listing) {
-        /** @var Statamic\Entries\Entry $reloaded */
+        /** @var StatamicEntry $reloaded */
         $reloaded = Entry::find($listing->id());
 
         expect($reloaded->published())->toBeFalse()

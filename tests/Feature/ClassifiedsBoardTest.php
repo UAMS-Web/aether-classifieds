@@ -256,7 +256,7 @@ it('gives advert_category a destination taxonomy whose terms can carry a descrip
 
 it('carries a field for every WP Adverts field the decisions retain', function (string $handle, string $type): void {
     /** @var Statamic\Fields\Blueprint $blueprint */
-    $blueprint = Blueprint::find('collections.classifieds.classified');
+    $blueprint = Blueprint::in('collections/classifieds')->get('classified');
 
     /** @var Field|null $field */
     $field = $blueprint->field($handle);
@@ -282,7 +282,7 @@ it('carries a field for every WP Adverts field the decisions retain', function (
 
 it('keeps the account optional, because no imported listing has one', function (): void {
     /** @var Statamic\Fields\Blueprint $blueprint */
-    $blueprint = Blueprint::find('collections.classifieds.classified');
+    $blueprint = Blueprint::in('collections/classifieds')->get('classified');
 
     /** @var Field $account */
     $account = $blueprint->field('account');
