@@ -144,12 +144,15 @@ class ServiceProvider extends AddonServiceProvider
     #[\Override]
     protected function schedule(Schedule $schedule): void
     {
-        if (config('classifieds.expiry.enabled') !== true) {
+        $cron = config('classifieds.expiry.cron');
+
+        // A host config without a usable cadence schedules nothing, rather than failing every console command
+        if (config('classifieds.expiry.enabled') !== true || ! \is_string($cron) || $cron === '') {
             return;
         }
 
         $schedule->job(new UnpublishExpiredClassifieds)
-            ->cron(config()->string('classifieds.expiry.cron'))
+            ->cron($cron)
             ->timezone(Statamic::displayTimezone());
     }
 
@@ -183,7 +186,8 @@ class ServiceProvider extends AddonServiceProvider
      */
     private function registerListingRoutes(): void
     {
-        $site = Site::get(config()->string('classifieds.site'));
+        $handle = config('classifieds.site');
+        $site = \is_string($handle) ? Site::get($handle) : null;
 
         if (! $site instanceof SiteInstance) {
             return;

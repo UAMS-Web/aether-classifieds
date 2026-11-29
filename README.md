@@ -39,6 +39,8 @@ The host owns the content and the pieces the board renders through:
 - the `images` asset container the poster's uploads go to;
 - the fieldsets the blueprint imports (`uamsweb_common` and `uamsweb_common_images`) and the layout partials the templates render through (`layout/article`, `layout/entry-content` and `page_builder/components/container_row`).
 
+A host that adopts the add-on removes its own copies of what the add-on now registers, in the same change that requires it: the `my-listings` route group in `routes/web.php`, the `classifieds-post` and `classifieds-edit` limiters, the expiry schedule in `routes/console.php`, the `is_expired` registration in the host's computed-properties provider, and the moved classes, views, config file and collection blueprint. Left in place they register twice, and Laravel refuses `php artisan route:cache` while two routes share a name. The host also carries `uams-web/patches-statamic-cms` (`~1.1.0` for `statamic/cms` 6.40.0) before it deletes its blueprint copy, because only a root package's patches apply.
+
 ## Configuration
 
 The defaults merge under the `classifieds` config key. Publish them to change them:
