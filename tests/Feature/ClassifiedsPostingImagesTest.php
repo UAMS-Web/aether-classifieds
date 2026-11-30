@@ -59,7 +59,7 @@ function tearDownImagesFixtures(): void
     $entries = $query->get();
 
     $entries
-        ->filter(fn (StatamicEntry $entry): bool => str_starts_with((string) (is_string($entry->get('title')) ? $entry->get('title') : ''), IMAGES_TEST_TITLE_PREFIX))
+        ->filter(fn (StatamicEntry $entry): bool => str_starts_with(is_string($entry->get('title')) ? $entry->get('title') : '', IMAGES_TEST_TITLE_PREFIX))
         ->each(fn (StatamicEntry $entry) => $entry->delete());
 
     // The faked disk's assets were indexed into the `assets` store; drop them so a later
