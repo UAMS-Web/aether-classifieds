@@ -12,6 +12,8 @@ aether-classifieds-host
 
 It is a stock `statamic/statamic` project with one change: `composer.json` carries a path repository pointing at the add-on checkout, and requires the add-on at `@dev`. Record any other change the add-on needs (for example, turning on multisite and defining two sites, if the add-on is about sites) in the host's own files, so it can be rebuilt from this page, and add that step to the list below.
 
+The host also has to carry what the board reads from it, the list the README gives under *What the host keeps*: the `classifieds` collection and `classified_categories` taxonomy, the `inside_classifieds` site, the `images` asset container, the `uamsweb_common` and `uamsweb_common_images` fieldsets, the `layout/article`, `layout/entry-content` and `page_builder/components/container_row` partials, the `layout` view and the `civil_date` modifier. A stock project has none of them, and a page that needs a missing one answers 500 at render time. The integration tests stand in for the view pieces under `tests/Support/views` and register a `civil_date` modifier of their own, so the gate passes without a host.
+
 ## Rebuilding the host
 
 Run these in the web server's directory. `<path-to-addon-checkout>` is the absolute path of the primary checkout or the slot being tested; it differs per machine, so it is written as a placeholder here.
