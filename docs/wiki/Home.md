@@ -1,17 +1,15 @@
-Replace this paragraph with what the add-on does and who it is for.
+A Statamic add-on that serves a classifieds board: listings in the `classifieds` collection, the board's templates, the pages where a signed-in poster posts, edits and removes a listing, and the job that unpublishes expired listings.
 
-This wiki holds the documentation: a walkthrough, task guides by role, the reference, and troubleshooting. The [README](https://github.com/UAMS-Web/aether-classifieds#readme) keeps an overview, the requirements and installation.
-
-The pages in this folder are skeletons, one per page shape the `github-wiki` skill describes. Copy each, fill it in, rename it for its subject, and keep Home, the sidebar and the footer listing the same pages under the same labels.
+This wiki holds the documentation: a walkthrough, a task guide, the configuration reference and troubleshooting. The [README](https://github.com/UAMS-Web/aether-classifieds#readme) keeps the overview, the requirements and the installation, and names what the host application keeps.
 
 ## Getting started
 
 - [Installation (README)](https://github.com/UAMS-Web/aether-classifieds#installation): add the package to a Statamic install.
-- [Walkthrough](Walkthrough.md): a first use of the add-on, from nothing to a visible result.
+- [Your first listing](Your-first-listing.md): sign in as a poster and post, edit and remove a listing.
 
 ## Guides
 
-- [Task guide](Task-guide.md): one task, the steps, and the reference it used.
+- [Change how long a listing stays up](Change-how-long-a-listing-stays-up.md): set the listing period and the expiry schedule.
 
 ## Troubleshooting
 
@@ -19,7 +17,7 @@ The pages in this folder are skeletons, one per page shape the `github-wiki` ski
 
 ## Reference
 
-- [Reference](Reference.md): every setting, tag, command or permission of one area.
+- [Configuration](Configuration.md): every key under the `classifieds` config.
 
 ## Project
 

@@ -3,18 +3,18 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
 
-// The `audit` job in ci.yml runs `composer audit` on every pull request and daily (#25). The
+// The `audit` job in ci.yml runs `composer audit` on every pull request and weekly (#25). The
 // pieces that would silently stop it are the schedule leaving `on:`, the command losing
 // `--locked` (so it audits an install nobody made) or `--abandoned=ignore` (so an abandoned
 // package fails it), and the job leaving the `CI` aggregate's `needs:`.
 const WORKFLOW = parse(readFileSync(join(import.meta.dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf8'))
 
 describe('the composer audit job', () => {
-    it('runs on a pull request and on a daily schedule', () => {
+    it('runs on a pull request and on a weekly schedule', () => {
         expect(Object.keys(WORKFLOW.on)).toEqual(expect.arrayContaining(['pull_request', 'schedule']))
         expect(WORKFLOW.on.schedule).toHaveLength(1)
-        // Daily: minute, hour, then three wildcards
-        expect(WORKFLOW.on.schedule[0].cron).toMatch(/^\d+ \d+ \* \* \*$/)
+        // Weekly: minute, hour, two wildcards, then one weekday number
+        expect(WORKFLOW.on.schedule[0].cron).toMatch(/^\d+ \d+ \* \* [0-6]$/)
     })
 
     it('audits the lock file and leaves abandoned packages out', () => {
