@@ -14,7 +14,44 @@
         }
     ],
     "dictionaries": ["project-words"],
-    "overrides": [],
+    // A word only some files may use belongs here, keyed to those files, never in project-words.txt.
+    "overrides": [
+        {
+            // Names that cannot be reworded (american-english-prose, first category): PHP-Parser token
+            // constants the parallel-safe check matches, and its `scanForAssertNarrowings` function.
+            "filename": ["scripts/check-parallel-safe-tests.php"],
+            "words": ["encapsed", "narrowings", "nullsafe", "vararg"]
+        },
+        {
+            // `\nparatest`: a newline escape directly before the tool's name in a string.
+            "filename": ["scripts/check-slowest-class.php"],
+            "words": ["nparatest"]
+        },
+        {
+            // Laravel names: the `Queueable` trait and the `Mailables` namespace of the `Content` class.
+            "filename": ["src/Jobs/UnpublishExpiredClassifieds.php", "src/Mail/ClassifiedListingExpired.php"],
+            "words": ["queueable", "mailables"]
+        },
+        {
+            // Statamic's `X-Statamic-Uncacheable` response header, set by the listing pages and asserted by
+            // their tests, and Laravel's `assertDontSee`.
+            "filename": [
+                "src/Http/Controllers/ClassifiedListingController.php",
+                "tests/Feature/ClassifiedsPostingTest.php",
+                "tests/Integration/Http/ClassifiedListingControllerTest.php"
+            ],
+            "words": ["uncacheable", "dont"]
+        },
+        {
+            // Character names in the fixtures the tests post and expire: test data, not prose.
+            "filename": [
+                "tests/Feature/UnpublishExpiredClassifiedsTest.php",
+                "tests/Integration/Jobs/UnpublishExpiredClassifiedsTest.php",
+                "tests/Integration/Http/Requests/ClassifiedListingRequestTest.php"
+            ],
+            "words": ["hikaru", "nyota", "uhura"]
+        }
+    ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
     // every other dot-path reachable. Each exclusion below is deliberate.
     // .claude/, .agents/ and .cursor/ hold the files the sync writes: their spelling is checked at

@@ -14,7 +14,7 @@ use UAMSWeb\Aether\Classifieds\Http\Middleware\RedirectGuestToLogin;
  * Pin login destination, return location, and signed-in request passthrough.
  *
  * Linux orb, PHP 8.4/PCOV: 5/5 covered statements and 4 killed mutants.
- * No accepted equivalent mutants; every killable mutant is dead.
+ * No accepted equivalent mutants; every mutant that can be killed is dead.
  *
  * @command  vendor/bin/pest tests/Integration/Http/RedirectGuestToLoginTest.php
  */

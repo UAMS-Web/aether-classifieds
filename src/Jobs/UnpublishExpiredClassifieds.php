@@ -31,7 +31,7 @@ use UAMSWeb\Aether\Classifieds\Support\ClassifiedExpiry;
  * It decides expiry per listing through `UAMSWeb\Aether\Classifieds\Support\ClassifiedExpiry`,
  * the one definition the board index and a listing's page both read, rather than
  * restating the boundary as a query. A second definition could disagree with the
- * board: unpublishing a listing still shown, or leaving published one it hides.
+ * board: taking down a listing still shown, or leaving published one it hides.
  *
  * The notice goes only to the email address of the account in a listing's `account`
  * field, never to its free-text `contact_email`. A listing with no account, which is every

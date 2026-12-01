@@ -33,7 +33,7 @@ function workflowPath(file) {
  * @param {string} source The workflow's YAML.
  * @returns {string[]} The job ids without the gate; empty when every job has it.
  */
-export function ungatedJobs(source) {
+export function unguardedJobs(source) {
     const jobs = parse(source)?.jobs
     if (jobs === null || typeof jobs !== 'object') {
         throw new Error('workflow has no jobs mapping')
@@ -47,13 +47,13 @@ export function ungatedJobs(source) {
 describe('the RUN_REMOTE_CI gate', () => {
     for (const file of GATED_WORKFLOWS) {
         it(`is on every job of ${file}`, () => {
-            expect(ungatedJobs(readFileSync(workflowPath(file), 'utf8'))).toEqual([])
+            expect(unguardedJobs(readFileSync(workflowPath(file), 'utf8'))).toEqual([])
         })
     }
 
     for (const file of BODY_CHECK_WORKFLOWS) {
         it.skipIf(!existsSync(workflowPath(file)))(`is on every job of ${file}, where present`, () => {
-            expect(ungatedJobs(readFileSync(workflowPath(file), 'utf8'))).toEqual([])
+            expect(unguardedJobs(readFileSync(workflowPath(file), 'utf8'))).toEqual([])
         })
     }
 
@@ -64,28 +64,28 @@ describe('the RUN_REMOTE_CI gate', () => {
     it('names a job added without it', () => {
         const source = ['jobs:', '  gated:', `    if: ${GATE}`, '    runs-on: ubuntu-latest', '  added:', '    runs-on: ubuntu-latest', ''].join('\n')
 
-        expect(ungatedJobs(source)).toEqual(['added'])
+        expect(unguardedJobs(source)).toEqual(['added'])
     })
 
     it('names a job whose condition is something else', () => {
         const source = ['jobs:', '  other:', "    if: github.event_name == 'push'", '    runs-on: ubuntu-latest', ''].join('\n')
 
-        expect(ungatedJobs(source)).toEqual(['other'])
+        expect(unguardedJobs(source)).toEqual(['other'])
     })
 
     it('accepts the aggregate form, and names always() without the gate', () => {
         const source = ['jobs:', '  ci:', `    if: ${AGGREGATE_GATE}`, '    runs-on: ubuntu-latest', '  bare:', '    if: always()', '    runs-on: ubuntu-latest', ''].join('\n')
 
-        expect(ungatedJobs(source)).toEqual(['bare'])
+        expect(unguardedJobs(source)).toEqual(['bare'])
     })
 
     it('names a job whose gate sits inside an ||, which runs with the switch off', () => {
         const source = ['jobs:', '  either:', `    if: always() || ${GATE}`, '    runs-on: ubuntu-latest', ''].join('\n')
 
-        expect(ungatedJobs(source)).toEqual(['either'])
+        expect(unguardedJobs(source)).toEqual(['either'])
     })
 
     it('refuses a workflow with no jobs, which would otherwise read as gated', () => {
-        expect(() => ungatedJobs('name: empty\n')).toThrow('no jobs mapping')
+        expect(() => unguardedJobs('name: empty\n')).toThrow('no jobs mapping')
     })
 })

@@ -15,7 +15,7 @@ declare(strict_types=1);
  *
  * Five high-signal patterns are checked:
  *
- *   Rule A  -  `Storage::fake(`: reroots a disk to the shared, non-tokenized
+ *   Rule A  -  `Storage::fake(`: moves a disk to the shared, non-tokenized
  *            `storage/framework/testing/disks/<name>` and `cleanDirectory()`s it,
  *            so a concurrent worker faking the same disk wipes this one's files.
  *   Rule B  -  `storage_path('…framework/testing…')` with no per-run uniqueness
@@ -88,11 +88,11 @@ declare(strict_types=1);
 const ALLOWLIST = [
     'tests/Pest.php' => [
         'rules' => ['A'],
-        'reason' => 'bootClassifiedsSite() reroots the faked `images` disk to a directory with a uniqid() suffix, so no other worker shares or cleans it.',
+        'reason' => 'bootClassifiedsSite() moves the faked `images` disk to a directory with a uniqid() suffix, so no other worker shares or cleans it.',
     ],
     'tests/Integration/Services/ClassifiedListingWriterTest.php' => [
         'rules' => ['A'],
-        'reason' => 'The faked `files` disk is rerooted to a directory with a uniqid() suffix, so no other worker shares or cleans it.',
+        'reason' => 'The faked `files` disk is moved to a directory with a uniqid() suffix, so no other worker shares or cleans it.',
     ],
     'tests/Feature/ClassifiedListingWriterTest.php' => [
         'rules' => ['A'],
@@ -228,7 +228,7 @@ foreach ($iterator as $fileInfo) {
 
 /**
  * Symbols declared in more than one file  -  the load-order-dependent redeclare
- * fatals. Keyed identically to $globalSymbols.
+ * fatal errors. Keyed identically to $globalSymbols.
  *
  * @var array<string, list<array{file: string, line: int}>> $duplicateSymbols
  */
