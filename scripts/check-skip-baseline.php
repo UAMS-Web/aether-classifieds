@@ -50,7 +50,7 @@ declare(strict_types=1);
  *
  * The skip *reason* is deliberately not extracted: PHPUnit 13 writes a bare
  * `<skipped/>` with no attributes ({@see JunitXmlLogger::createElement('skipped')})
- * and paratest's merger does the same, so there is no reason in the report to read.
+ * and the paratest merger does the same, so there is no reason in the report to read.
  * The test identity is what the report can prove, and it is enough to go look.
  *
  * @param  string  $xml  The JUnit report contents
@@ -77,7 +77,7 @@ function parseSkippedCases(string $xml): array
     $cases = (new DOMXPath($document))->query('//testcase[skipped]');
 
     foreach ($cases as $case) {
-        // paratest's merger writes `class`; PHPUnit's own logger writes `classname`.
+        // the paratest merger writes `class`; PHPUnit's own logger writes `classname`.
         $class = $case->getAttribute('class') !== ''
             ? $case->getAttribute('class')
             : $case->getAttribute('classname');
