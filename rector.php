@@ -127,13 +127,14 @@ return RectorConfig::configure()
         ...$neverRules,
         ...($isSweepProfile ? [] : $sweepOnlyRules),
     ])
+    // There is no `earlyReturn` argument: Rector 2.9 no longer applies it, and the
+    // early-return rules (`RemoveAlwaysElseRector` among them) run through `codeQuality`.
     ->withPreparedSets(
         deadCode: true,
         codeQuality: true,
         codingStyle: true,
         typeDeclarations: true,
         privatization: true,
-        earlyReturn: true,
     )
     // The LOWEST PHP version the repository supports, from
     // composer.json's `php` constraint or the plugin header's `Requires PHP`.
