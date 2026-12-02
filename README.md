@@ -1,4 +1,4 @@
-# Classifieds for Statamic
+# Aether Classifieds
 
 A Statamic add-on that serves a classifieds board: the `classifieds` collection's blueprint, the board's templates, the signed-in poster's pages (post, edit and remove a listing), the posting rate limits, and the job that unpublishes and announces expired listings. The code was moved out of the UAMS site's host application (`UAMS-Web/uams-statamic#1606` and `UAMS-Web/uams-statamic#1608` record the decision), and every handle, route and route name is unchanged.
 

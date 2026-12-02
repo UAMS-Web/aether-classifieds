@@ -33,7 +33,7 @@
     },
     "extra": {
         "statamic": {
-            "name": "Classifieds",
+            "name": "Aether Classifieds",
             "description": "Classified listings for Statamic."
         },
         "laravel": {
