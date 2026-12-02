@@ -7,7 +7,6 @@ namespace UAMSWeb\Aether\Classifieds\Jobs;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Queue\Attributes\UniqueFor;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -42,7 +41,7 @@ use UAMSWeb\Aether\Classifieds\Support\ClassifiedExpiry;
  *
  * The job is unique while it is queued or running, so a second dispatch during a run is
  * dropped. Two runs reading the same listing before either saves would each send a notice.
- * The lock expires after the {@see UniqueFor} attribute's seconds, so a run that never finished, such as
+ * The lock expires after the {@see self::uniqueFor()} seconds, so a run that never finished, such as
  * one whose worker was killed, cannot block every later dispatch (#488).
  *
  * Dispatched by the schedule in `routes/console.php` on the UAMS-Web/uams-statamic-archive#1772 pattern that
@@ -51,10 +50,20 @@ use UAMSWeb\Aether\Classifieds\Support\ClassifiedExpiry;
  * One hour is forty times the queue's default `retry_after` of 90 seconds, the longest a job can
  * run on those settings before the queue hands it out again. No production run has been timed.
  */
-#[UniqueFor(3600)]
 final class UnpublishExpiredClassifieds implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
+
+    /**
+     * How long, in seconds, the unique lock is held before it expires.
+     *
+     * A method rather than the `UniqueFor` attribute: the value is a line coverage reaches, so a test
+     * pins it, which an attribute argument never allows.
+     */
+    public function uniqueFor(): int
+    {
+        return 3600;
+    }
 
     /**
      * The entry data key recording the expiration date a listing was notified for.

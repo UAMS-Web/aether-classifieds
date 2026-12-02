@@ -220,6 +220,8 @@ class ClassifiedListingController extends Controller
         // The request's `images` rule is `array`, so a bare file never reaches here
         $files = $request->file('images');
 
+        // The writer walks the list in order and never reads a key, so re-indexing a keyed array changes nothing it can see
+        // @pest-mutate-ignore: UnwrapArrayValues
         return is_array($files) ? array_values($files) : [];
     }
 
@@ -285,6 +287,8 @@ class ClassifiedListingController extends Controller
         /** @var MessageBag $messages */
         $messages = $bag->getBag('default');
 
+        // `MessageBag::all()` already returns a list, so re-indexing it changes nothing
+        // @pest-mutate-ignore: UnwrapArrayValues
         return array_values($messages->all());
     }
 

@@ -61,6 +61,9 @@ class ServiceProvider extends AddonServiceProvider
      * @var list<class-string<Scope>>
      */
     protected $scopes = [
+        // A property default holds no executable line, so coverage reports the item as uncovered
+        // although tests/Integration/ServiceProviderTest.php resolves the scope by its handle.
+        // @pest-mutate-ignore: RemoveArrayItem
         LiveClassifieds::class,
     ];
 
@@ -70,6 +73,9 @@ class ServiceProvider extends AddonServiceProvider
     #[\Override]
     public function register(): void
     {
+        // Neither Illuminate's provider nor Statamic's `AddonServiceProvider` (6.43.1) defines a
+        // `register()` body, so the call changes nothing today; it keeps a later parent's registration.
+        // @pest-mutate-ignore: RemoveMethodCall
         parent::register();
 
         $this->mergeConfigFrom(self::configPath(), 'classifieds');

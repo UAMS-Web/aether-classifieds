@@ -12,6 +12,7 @@ use Statamic\Events\AssetDeleted;
 use Statamic\Events\EntrySaving;
 use Statamic\Facades\AssetContainer;
 use Statamic\Facades\Entry;
+use Statamic\Facades\Site;
 use Statamic\Listeners\UpdateAssetReferences;
 use UAMSWeb\Aether\Classifieds\Services\ClassifiedListingWriter;
 use UAMSWeb\Aether\Classifieds\Support\ClassifiedExpiry;
@@ -352,4 +353,16 @@ it("keeps a listing's images when an edit uploads none, and replaces them when i
     expect($entry->get('featured_image'))->toBe($new)
         ->and($entry->get('gallery'))->toBe([])
         ->and(gateWriterFilesIn('classifieds'))->toBe([$new]);
+});
+
+it('files a new listing under the classifieds site, whichever site the application lists first', function (): void {
+    // Put another site first, so the entry's default locale is not the classifieds site
+    Site::setSites([
+        'main' => ['name' => 'Main', 'url' => '/', 'locale' => 'en_US'],
+        'inside_classifieds' => ['name' => 'Inside Classifieds', 'url' => '/classifieds/', 'locale' => 'en_US'],
+    ]);
+
+    $entry = gateWriter()->create('user-1', gateWriterFields(), []);
+
+    expect($entry->locale())->toBe('inside_classifieds');
 });
