@@ -38,7 +38,8 @@
             "filename": [
                 "src/Http/Controllers/ClassifiedListingController.php",
                 "tests/Feature/ClassifiedsPostingTest.php",
-                "tests/Integration/Http/ClassifiedListingControllerTest.php"
+                "tests/Integration/Http/ClassifiedListingFormTest.php",
+                "tests/Integration/Http/ClassifiedListingIndexTest.php"
             ],
             "words": ["uncacheable", "dont"]
         },
