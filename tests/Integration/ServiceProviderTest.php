@@ -191,7 +191,7 @@ it('schedules nothing when the expiry is turned off', function (mixed $enabled):
     new ReflectionMethod(ServiceProvider::class, 'schedule')->invoke(app()->getProvider(ServiceProvider::class), $schedule);
 
     // Expect no event
-    expect($schedule->events())->toBe([]);
+    expect($schedule->events())->toHaveCount(0);
 })->with([
     'disabled' => [false],
     'not a boolean' => ['yes'],
@@ -235,5 +235,5 @@ it('schedules nothing when the configured cadence is empty', function (): void {
     $schedule = new Schedule;
     new ReflectionMethod(ServiceProvider::class, 'schedule')->invoke(app()->getProvider(ServiceProvider::class), $schedule);
 
-    expect($schedule->events())->toBe([]);
+    expect($schedule->events())->toHaveCount(0);
 });
