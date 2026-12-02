@@ -19,6 +19,8 @@ use Statamic\Statamic;
  * Both readers use this class, so they cannot disagree: `UAMSWeb\Aether\Classifieds\Scopes\LiveClassifieds`
  * keeps a listing on the board index, and the `is_expired` computed field decides
  * what a listing's own page shows.
+ *
+ * Throwaway probe line for the advisory mutation check; this pull request is not merged.
  */
 final class ClassifiedExpiry
 {
