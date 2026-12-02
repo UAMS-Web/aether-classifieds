@@ -30,6 +30,15 @@ updates:
     target-branch: main
     schedule:
       interval: weekly
+    # Held, not a policy: the maintainer decided on 2026-12-02 (UAMS-Web/aether-classifieds#49) to stop
+    # at `statamic/cms` 6.43.x until the Statamic Forms 2.0 questions are settled. Updates through
+    # 6.43.x still arrive; 6.44.0 and later are ignored. Remove this entry to resume updates. An
+    # ignored dependency also leaves the `composer-minor-and-patch` group below, so its 6.43.x
+    # updates arrive as pull requests of their own.
+    ignore:
+      - dependency-name: statamic/cms
+        versions:
+          - ">= 6.44.0"
     groups:
       composer-minor-and-patch:
         update-types:
