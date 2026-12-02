@@ -570,3 +570,7 @@ it('queues one run while another is pending, so two runs cannot both notify a li
 
     $lock->release(new UnpublishExpiredClassifieds);
 });
+
+it('stays unique for an hour, so a run that never finished cannot block later dispatches for longer', function (): void {
+    expect((new UnpublishExpiredClassifieds)->uniqueFor())->toBe(3600);
+});

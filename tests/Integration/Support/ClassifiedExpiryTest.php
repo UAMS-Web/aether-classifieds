@@ -46,3 +46,15 @@ it('adds 90 days when the configured listing period is not a whole number', func
     'float' => [30.0],
     'null' => [null],
 ]);
+
+it('reads the civil date of a Carbon without shifting it into another timezone', function (): void {
+    $midnight = Carbon::parse('2026-03-04 00:00:00', 'America/Chicago');
+
+    expect((new ClassifiedExpiry)->civilDate($midnight))->toBe('2026-03-04');
+});
+
+it('treats a listing whose stored date is a Carbon before today as expired, and one on today as live', function (): void {
+    // Today is 15 June in the display timezone
+    expect((new ClassifiedExpiry)->isExpired(Carbon::parse('2026-06-14 00:00:00', 'America/Chicago')))->toBeTrue()
+        ->and((new ClassifiedExpiry)->isExpired(Carbon::parse('2026-06-15 00:00:00', 'America/Chicago')))->toBeFalse();
+});

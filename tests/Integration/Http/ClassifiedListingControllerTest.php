@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Route as IlluminateRoute;
 use Illuminate\Routing\RouteCollection;
@@ -10,11 +11,15 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
+use Statamic\Auth\File\User as FileStatamicUser;
 use Statamic\Auth\User as StatamicUser;
 use Statamic\Entries\Entry as StatamicEntry;
 use Statamic\Facades\Entry;
+use Statamic\Facades\Term;
 use Statamic\Facades\User;
 use Statamic\Modifiers\Modifier;
+use Statamic\Taxonomies\Term as TaxonomyTerm;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use UAMSWeb\Aether\Classifieds\Http\Controllers\ClassifiedListingController;
 use UAMSWeb\Aether\Classifieds\ServiceProvider;
 
@@ -397,3 +402,164 @@ it('limits how many listings an account posts per hour, separately from its edit
 
     expect(listingTitled('Third'))->toBeNull();
 });
+
+/**
+ * The status an action aborts with when a poster cannot be resolved.
+ *
+ * @param  Closure(): mixed  $action  Calls a controller action directly, bypassing the route middleware.
+ */
+function abortStatusOf(Closure $action): ?int
+{
+    try {
+        $action();
+    } catch (HttpExceptionInterface $httpException) {
+        return $httpException->getStatusCode();
+    }
+
+    return null;
+}
+
+/**
+ * The data a template is rendered with, read as the view is composed.
+ *
+ * @param  string  $template  The view name.
+ * @param  Closure(): mixed  $request  Makes the request that renders it.
+ * @return array<array-key, mixed>
+ */
+function dataRenderedInto(string $template, Closure $request): array
+{
+    $captured = [];
+
+    View::composer($template, function (ViewContract $view) use (&$captured): void {
+        $captured = $view->getData();
+    });
+
+    $request();
+
+    return $captured;
+}
+
+it('describes each listing row with its id, link, state and the links to edit and remove it', function (): void {
+    $user = posterNamed('ada@example.com', 'Ada Poster');
+    $listing = savedListing('Row lamp', posterIdOf($user), ['expiration_date' => '2026-08-01']);
+    $id = listingIdOf($listing);
+
+    $data = dataRenderedInto('classifieds/my_listings', fn () => $this->actingAs($user)->get('/my-listings')->assertOk());
+
+    expect($data['listings'])->toBe([[
+        'id' => $id,
+        'title' => 'Row lamp',
+        'url' => mustBeString($listing->url(), 'the listing URL'),
+        'published' => true,
+        'expiration_date' => '2026-08-01',
+        'edit_url' => "http://localhost/my-listings/{$id}/edit",
+        'delete_url' => "http://localhost/my-listings/{$id}",
+    ]])
+        ->and($data['create_url'])->toBe('http://localhost/my-listings/new')
+        ->and($data['success'])->toBeNull();
+});
+
+it('links each listing row to its page, and its remove form to the listing', function (): void {
+    $user = posterNamed('ada@example.com', 'Ada Poster');
+    $listing = savedListing('Linked lamp', posterIdOf($user));
+    $id = listingIdOf($listing);
+
+    $this->actingAs($user)->get('/my-listings')->assertOk()
+        ->assertSee('<a href="'.mustBeString($listing->url(), 'the listing URL').'">Linked lamp</a>', false)
+        ->assertSee('action="http://localhost/my-listings/'.$id.'"', false);
+});
+
+it('lists only the classifieds collection, even for entries bound to the same account', function (): void {
+    $user = posterNamed('ada@example.com', 'Ada Poster');
+    savedListing('Genuine listing', posterIdOf($user));
+    makeClassifiedsCollection('posts');
+
+    /** @var StatamicEntry $post */
+    $post = Entry::make();
+    $post->collection('posts');
+    $post->locale('inside_classifieds');
+    $post->slug('a-post');
+    $post->date(Carbon::now()->subDay());
+    $post->data(['title' => 'Not a listing', 'account' => posterIdOf($user)]);
+    $post->save();
+
+    $this->actingAs($user)->get('/my-listings')->assertOk()
+        ->assertSee('Genuine listing')
+        ->assertDontSee('Not a listing');
+});
+
+it('renders every poster page in the site layout with its title', function (string $path, string $title): void {
+    $user = posterNamed('ada@example.com', 'Ada Poster');
+    $listing = savedListing('Layout lamp', posterIdOf($user));
+
+    $this->actingAs($user)->get(str_replace('{id}', listingIdOf($listing), $path))->assertOk()
+        ->assertSee('<main class="stub-layout"><title>'.$title.'</title>', false)
+        ->assertSee('<h1>'.$title.'</h1>', false);
+})->with([
+    'my listings' => ['/my-listings', 'My listings'],
+    'the posting form' => ['/my-listings/new', 'Post a listing'],
+    'the edit form' => ['/my-listings/{id}/edit', 'Edit listing'],
+]);
+
+/** Save a term in the categories taxonomy. */
+function savedCategory(string $slug, string $title): void
+{
+    $term = mustBe(TaxonomyTerm::class, Term::make($slug), 'the term');
+    $term->taxonomy('classified_categories');
+    $term->set('title', $title);
+    $term->save();
+}
+
+it("fills the edit form with the listing's categories, contact details and the way back", function (): void {
+    foreach (['furniture' => 'Furniture', 'housing' => 'Housing'] as $slug => $title) {
+        savedCategory($slug, $title);
+    }
+
+    $user = posterNamed('ada@example.com', 'Ada Poster');
+    $listing = savedListing('Edit categories', posterIdOf($user), [
+        'classified_categories' => ['housing'],
+        'contact_name' => 'Pat Contact',
+        'contact_email' => 'pat@example.com',
+    ]);
+
+    $this->actingAs($user)->get('/my-listings/'.listingIdOf($listing).'/edit')->assertOk()
+        ->assertSee('id="classified-category-furniture" type="checkbox" name="classified_categories[]" value="furniture">', false)
+        ->assertSee('id="classified-category-housing" type="checkbox" name="classified_categories[]" value="housing" checked>', false)
+        ->assertSee('for="classified-category-furniture">Furniture</label>', false)
+        ->assertSee('value="Pat Contact"', false)
+        ->assertSee('value="pat@example.com"', false)
+        ->assertSee('Up to 12 images.', false)
+        ->assertSee('<a href="http://localhost/my-listings">Back to my listings</a>', false);
+});
+
+it('lists the categories unchecked on the posting form', function (): void {
+    savedCategory('furniture', 'Furniture');
+
+    $this->actingAs(posterNamed('ada@example.com', 'Ada Poster'))->get('/my-listings/new')->assertOk()
+        ->assertSee('value="furniture">', false)
+        ->assertDontSee('checked', false);
+});
+
+it('refuses a request with no resolvable poster with a 403, whichever action asks', function (string $action): void {
+    $controller = app(ClassifiedListingController::class);
+
+    $status = abortStatusOf(fn () => match ($action) {
+        'index' => $controller->index(),
+        default => $controller->create(),
+    });
+
+    expect($status)->toBe(403);
+})->with(['index', 'create']);
+
+it('refuses a signed-in account whose id is empty or not a string with a 403', function (mixed $id): void {
+    $user = mustBe(FileStatamicUser::class, User::make(), 'the account');
+    $user->email('odd@example.com');
+    $user->id($id);
+
+    $this->actingAs($user);
+
+    expect(abortStatusOf(fn () => app(ClassifiedListingController::class)->index()))->toBe(403);
+})->with([
+    'empty' => [''],
+    'an integer' => [5],
+]);

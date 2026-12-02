@@ -20,6 +20,8 @@ use Statamic\Facades\Scope;
 use Statamic\Facades\Site;
 use Statamic\Fields\Blueprint as StatamicBlueprint;
 use Statamic\Sites\Sites;
+use Statamic\Statamic;
+use UAMSWeb\Aether\Classifieds\Http\Controllers\ClassifiedListingController;
 use UAMSWeb\Aether\Classifieds\Http\Middleware\RedirectGuestToLogin;
 use UAMSWeb\Aether\Classifieds\Jobs\UnpublishExpiredClassifieds;
 use UAMSWeb\Aether\Classifieds\Scopes\LiveClassifieds;
@@ -134,18 +136,19 @@ it('routes the poster pages under the classifieds site, with their names unchang
 
     // Expect the six routes, their verbs and their middleware
     $expected = [
-        'classifieds.listings.index' => ['GET', 'inside/classifieds/my-listings'],
-        'classifieds.listings.create' => ['GET', 'inside/classifieds/my-listings/new'],
-        'classifieds.listings.store' => ['POST', 'inside/classifieds/my-listings'],
-        'classifieds.listings.edit' => ['GET', 'inside/classifieds/my-listings/{listing}/edit'],
-        'classifieds.listings.update' => ['PUT', 'inside/classifieds/my-listings/{listing}'],
-        'classifieds.listings.destroy' => ['DELETE', 'inside/classifieds/my-listings/{listing}'],
+        'classifieds.listings.index' => ['GET', 'inside/classifieds/my-listings', 'index'],
+        'classifieds.listings.create' => ['GET', 'inside/classifieds/my-listings/new', 'create'],
+        'classifieds.listings.store' => ['POST', 'inside/classifieds/my-listings', 'store'],
+        'classifieds.listings.edit' => ['GET', 'inside/classifieds/my-listings/{listing}/edit', 'edit'],
+        'classifieds.listings.update' => ['PUT', 'inside/classifieds/my-listings/{listing}', 'update'],
+        'classifieds.listings.destroy' => ['DELETE', 'inside/classifieds/my-listings/{listing}', 'destroy'],
     ];
 
-    foreach ($expected as $name => [$verb, $uri]) {
+    foreach ($expected as $name => [$verb, $uri, $method]) {
         $route = namedClassifiedsRoute($name);
         expect($route->methods())->toContain($verb)
             ->and($route->uri())->toBe($uri)
+            ->and($route->getActionName())->toBe(ClassifiedListingController::class.'@'.$method)
             ->and($route->gatherMiddleware())->toContain('statamic.web', RedirectGuestToLogin::class);
     }
 
@@ -188,8 +191,49 @@ it('schedules nothing when the expiry is turned off', function (mixed $enabled):
     new ReflectionMethod(ServiceProvider::class, 'schedule')->invoke(app()->getProvider(ServiceProvider::class), $schedule);
 
     // Expect no event
-    expect($schedule->events())->toBe([]);
+    expect($schedule->events())->toHaveCount(0);
 })->with([
     'disabled' => [false],
     'not a boolean' => ['yes'],
 ]);
+
+it('registers the poster routes with Statamic, to be added once it has the site', function (): void {
+    // Give the application the site the routes name
+    app(Sites::class)->setSites(['inside_classifieds' => ['name' => 'Classifieds', 'url' => '/', 'locale' => 'en_US']]);
+
+    // Run the route callbacks Statamic runs for the front end
+    Statamic::additionalWebRoutes();
+    Route::getRoutes()->refreshNameLookups();
+
+    // Expect the add-on's callback among them
+    expect(Route::getRoutes()->getByName('classifieds.listings.index'))->not->toBeNull();
+});
+
+it('limits to 20 an hour when the configured allowance is not a whole number', function (mixed $configured): void {
+    config(['classifieds.throttle.posts_per_hour' => $configured]);
+
+    $resolved = mustBe(Closure::class, RateLimiter::limiter('classifieds-post'), 'limiter');
+    $limit = mustBe(Limit::class, $resolved(Request::create('/', server: ['REMOTE_ADDR' => '203.0.113.9'])), 'limit');
+
+    expect($limit->maxAttempts)->toBe(20);
+})->with([
+    'a numeric string' => ['5'],
+    'null' => [null],
+]);
+
+it('limits to the configured whole-number allowance', function (): void {
+    config(['classifieds.throttle.posts_per_hour' => 7]);
+
+    $resolved = mustBe(Closure::class, RateLimiter::limiter('classifieds-post'), 'limiter');
+    $limit = mustBe(Limit::class, $resolved(Request::create('/', server: ['REMOTE_ADDR' => '203.0.113.9'])), 'limit');
+
+    expect($limit->maxAttempts)->toBe(7);
+});
+
+it('schedules nothing when the configured cadence is empty', function (): void {
+    config(['classifieds.expiry.cron' => '']);
+    $schedule = new Schedule;
+    new ReflectionMethod(ServiceProvider::class, 'schedule')->invoke(app()->getProvider(ServiceProvider::class), $schedule);
+
+    expect($schedule->events())->toHaveCount(0);
+});
