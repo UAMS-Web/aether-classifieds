@@ -31,6 +31,14 @@ final class ClassifiedExpiry
     }
 
     /**
+     * Throwaway probe: a method no test calls, so a mutation run reports its mutants as uncovered.
+     */
+    public function gateProbe(int $days): int
+    {
+        return $days + 1;
+    }
+
+    /**
      * The expiration date a newly posted listing gets, as `Y-m-d`: today in the display
      * timezone plus `classifieds.listing_days`.
      */
