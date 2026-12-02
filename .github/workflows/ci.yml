@@ -10,12 +10,14 @@ name: CI
 #
 # THE PIN. `uses:` names a release tag of the reusable workflow, never a branch, so a change to
 # the chain reaches this repository only when the tag here moves. Dependabot does not move it.
-# `mutate-advisory: true` because the classes moved into `src/` may carry mutation survivors that are not
-# yet identified, killed or annotated (#25, #26). The `mutate` job runs and reports its own check, but
-# its result stays out of the chain's `Chain result` job and so out of `CI`. A pull request or a push
-# mutates only the PHP files under `mutate-paths` it changes; a `workflow_dispatch` or the weekly
-# `schedule` below mutates everything `composer mutate` covers. Delete the input to make the job
-# gating once the survivors are resolved.
+# THE MUTATE JOB GATES. The `mutate` job's result reaches the chain's `Chain result` job and so
+# `CI`, so a mutation survivor in a changed file fails the pull request that adds it. The criterion
+# is no unexplained survivors: each one is killed, deleted as dead code, or annotated with
+# `// @pest-mutate-ignore: <Mutator>` and a reason (the `adversarial-review` rule), never a score
+# threshold. A pull request or a push mutates only the PHP files under `mutate-paths` it changes; a
+# `workflow_dispatch` or the weekly `schedule` below mutates everything `composer mutate` covers,
+# which is the run that catches drift from a dependency or tooling change. The last full pass on
+# `main` found 490 of 490 mutants tested (UAMS-Web/aether-classifieds#27).
 #
 # RUN_REMOTE_CI: budget kill-switch.
 # GitHub Actions minutes bill at the organization level, one pool shared by every UAMS-Web
@@ -73,7 +75,6 @@ jobs:
     if: vars.RUN_REMOTE_CI != 'false'
     with:
       linux-only: true
-      mutate-advisory: true
       mutate-paths: src
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
