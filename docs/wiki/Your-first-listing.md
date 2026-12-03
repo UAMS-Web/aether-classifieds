@@ -1,4 +1,4 @@
-Written against the unreleased add-on.
+Written against v0.1.1.
 
 By the end of this page a signed-in poster will have posted a listing, seen it on the board, edited it and removed it.
 

@@ -1,4 +1,4 @@
-Written against the unreleased add-on.
+Written against v0.1.1.
 
 One entry per symptom, as the reader meets it: the message or behavior, its cause, and the fix.
 
