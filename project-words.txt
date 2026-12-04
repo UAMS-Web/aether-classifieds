@@ -24,10 +24,15 @@ cntrl
 computeds
 cweagans
 egulias
+esac
 fieldsets
 fieldtypes
 flysystem
 frontmatter
+gsub
+inrun
+inscore
+intests
 Larastan
 laravel
 Livewire
@@ -35,7 +40,9 @@ mitydigital
 multisite
 Packagist
 paratest
+PATHEXT
 PCOV
+perfile
 pestphp
 phpcs
 phpstan
