@@ -1,4 +1,4 @@
-Written against v0.1.1.
+Written against v0.2.0.
 
 By the end of this page a signed-in poster will have posted a listing, seen it on the board, edited it and removed it.
 
