@@ -6,8 +6,11 @@ namespace UAMSWeb\Aether\Classifieds\Tests;
 
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
+use ReflectionClass;
+use Statamic\Facades\Fieldset;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\Classifieds\ServiceProvider;
+use UAMSWeb\Aether\Shared\ServiceProvider as SharedServiceProvider;
 
 /**
  * Base class for the Integration suite: boots a minimal Statamic through
@@ -83,6 +86,35 @@ abstract class TestCase extends AddonTestCase
         foreach (self::CONTENT_DIRECTORIES as $store => $directory) {
             $app['config']->set("statamic.stache.stores.{$store}.directory", $root.'/'.$directory);
         }
+    }
+
+    /**
+     * Serve `aether-shared`'s fieldsets under its namespace, as a host that installs it does.
+     *
+     * The blueprint names its shared fields as `aether-shared::<fieldset>.<field>`. In a host
+     * that namespace comes from `aether-shared`'s own provider; this test case registers only
+     * this add-on's provider, so the namespace is pointed at the installed package here. No
+     * host fieldset is loaded, so a field resolves only from what this add-on requires.
+     */
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Fieldset::addNamespace('aether-shared', self::sharedFieldsetsPath());
+    }
+
+    /**
+     * The `resources/fieldsets` directory of the installed `uams-web/aether-shared` package.
+     *
+     * @return string The absolute path to the directory.
+     */
+    public static function sharedFieldsetsPath(): string
+    {
+        // The provider lives in the package's `src/`, one level below its root
+        $provider = (string) new ReflectionClass(SharedServiceProvider::class)->getFileName();
+
+        return dirname($provider, 2).'/resources/fieldsets';
     }
 
     /**
