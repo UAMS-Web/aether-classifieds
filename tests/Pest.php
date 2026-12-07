@@ -26,7 +26,6 @@ use Statamic\Facades\Entry as EntryFacade;
 use Statamic\Facades\Site;
 use Statamic\Facades\Taxonomy;
 use Statamic\Facades\User;
-use Statamic\Fields\FieldsetRepository;
 use Statamic\Modifiers\Modifier;
 use Statamic\Stache\Query\EntryQueryBuilder;
 use UAMSWeb\Aether\Classifieds\ServiceProvider;
@@ -69,9 +68,6 @@ if (! function_exists('bootClassifiedsSite')) {
         ]);
 
         Storage::fake('images', ['root' => storage_path('framework/testing/disks/images-'.uniqid())]);
-
-        // Stand in for the host's shared fieldsets the blueprint references
-        app(FieldsetRepository::class)->setDirectory(__DIR__.'/Support/fieldsets');
 
         makeClassifiedsCollection('classifieds', '/{slug}');
         makeClassifiedsContainer('images');

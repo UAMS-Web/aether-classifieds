@@ -1,4 +1,4 @@
-Written against v0.1.1.
+Written against v0.2.0.
 
 The defaults merge under the `classifieds` config key. Publish the file to change them: `php artisan vendor:publish --tag=aether-classifieds-config`. The keys below are the ones in `config/classifieds.php`.
 

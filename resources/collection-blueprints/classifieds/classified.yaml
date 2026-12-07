@@ -39,7 +39,7 @@ tabs:
                 - min:0
           -
             handle: description
-            field: uamsweb_common.article
+            field: aether-shared::uamsweb_common.article
             config:
               display: Description
               instructions: 'Describe the item or what is wanted.'
@@ -49,7 +49,7 @@ tabs:
         fields:
           -
             handle: featured_image
-            field: uamsweb_common_images.image
+            field: aether-shared::uamsweb_common_images.image
             config:
               display: 'Featured Image'
               instructions: 'The main image, shown on the listing card and at the top of the listing.'

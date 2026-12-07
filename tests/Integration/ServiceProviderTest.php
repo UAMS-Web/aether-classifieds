@@ -19,6 +19,7 @@ use Statamic\Facades\Entry;
 use Statamic\Facades\Scope;
 use Statamic\Facades\Site;
 use Statamic\Fields\Blueprint as StatamicBlueprint;
+use Statamic\Fields\Field;
 use Statamic\Sites\Sites;
 use Statamic\Statamic;
 use UAMSWeb\Aether\Classifieds\Http\Controllers\ClassifiedListingController;
@@ -71,7 +72,7 @@ it('serves the classified blueprint to the collection under its own handle', fun
     $blueprints = Blueprint::in('collections/classifieds');
     $blueprint = mustBe(StatamicBlueprint::class, $blueprints->first(), 'classified blueprint');
 
-    // The fields it imports from the host's fieldsets are not resolved here, so read the handles it declares
+    // Read the handles it declares
     $declared = collect(Arr::dot($blueprint->contents()))
         ->filter(fn (mixed $value, string $key): bool => str_ends_with($key, '.handle'))
         ->values()
@@ -80,6 +81,31 @@ it('serves the classified blueprint to the collection under its own handle', fun
     // Expect the add-on's blueprint, under the handle the site stores entries with
     expect($blueprints->map->handle()->values()->all())->toBe(['classified'])
         ->and($declared)->toContain('title', 'classified_categories', 'price', 'expiration_date', 'account');
+});
+
+it('takes its shared fields from aether-shared, with no host fieldset loaded', function (): void {
+    // Define the collection the way a host does, and read the add-on's blueprint
+    Collection::make('classifieds')->save();
+    $blueprint = mustBe(StatamicBlueprint::class, Blueprint::in('collections/classifieds')->first(), 'classified blueprint');
+
+    // Collect the field each imported field names, keyed by its handle
+    $contents = $blueprint->contents();
+    $references = collect(Arr::dot($contents))
+        ->filter(fn (mixed $value, string $key): bool => str_ends_with($key, '.field') && is_string($value))
+        ->mapWithKeys(function (mixed $value, string $key) use ($contents): array {
+            $handle = Arr::get($contents, substr($key, 0, -strlen('.field')).'.handle');
+
+            return [is_string($handle) ? $handle : $key => $value];
+        })
+        ->all();
+
+    // Expect each shared field to name aether-shared, and to resolve from it alone
+    expect($references)->toBe([
+        'description' => 'aether-shared::uamsweb_common.article',
+        'featured_image' => 'aether-shared::uamsweb_common_images.image',
+    ])
+        ->and(mustBe(Field::class, $blueprint->field('description'), 'description field')->type())->toBe('bard')
+        ->and(mustBe(Field::class, $blueprint->field('featured_image'), 'featured image field')->type())->toBe('assets');
 });
 
 it('serves the board templates and the expiry notice under their own names', function (): void {

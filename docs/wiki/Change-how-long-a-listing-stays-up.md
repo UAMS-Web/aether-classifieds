@@ -1,4 +1,4 @@
-Written against v0.1.1.
+Written against v0.2.0.
 
 A listing stays on the board for a fixed number of days after it is posted, and a scheduled job then unpublishes it. This guide changes the number of days and the time the job runs.
 
