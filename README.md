@@ -10,6 +10,7 @@ Not released. Nothing here is installable from Packagist yet. The floors it need
 
 - PHP 8.4 or later
 - Statamic 6.35 or later (`statamic/cms`)
+- `uams-web/aether-shared` 0.3 or later, which Composer installs with the add-on; it serves the shared fields the blueprint imports
 
 ## Installation
 
@@ -37,7 +38,7 @@ The host owns the content and the pieces the board renders through:
 - the `classifieds` collection and the `classified_categories` taxonomy definitions, and the taxonomy's blueprint;
 - the site the pages belong to (`inside_classifieds` by default);
 - the `images` asset container the poster's uploads go to;
-- the fieldsets the blueprint imports (`uamsweb_common` and `uamsweb_common_images`) and the layout partials the templates render through (`layout/article`, `layout/entry-content` and `page_builder/components/container_row`);
+- the layout partials the templates render through (`layout/article`, `layout/entry-content` and `page_builder/components/container_row`);
 - the `layout` view (`resources/views/layout.antlers.html`), which Statamic renders every page template inside. `classifieds/index`, `show`, `my_listings` and `post_form` fill it through `{{ template_content }}`, so a host without one answers each of their pages with a 500 and `View [layout] not found.`;
 - the `civil_date` modifier, which `classifieds/show` and `classifieds/my_listings` format a listing's expiration date with. A host without it answers both pages with a 500 and `Modifier [civil_date] not found`, at render time and not at install.
 
