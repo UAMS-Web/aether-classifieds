@@ -1,5 +1,3 @@
-Written against v0.2.0.
-
 By the end of this page a signed-in poster will have posted a listing, seen it on the board, edited it and removed it.
 
 It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-classifieds#installation)) in a host application that carries what the board reads from it: the `classifieds` collection, the `classified_categories` taxonomy, the `images` asset container, and a front-end login page. The README lists them under *What the host keeps*.

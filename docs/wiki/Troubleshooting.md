@@ -1,5 +1,3 @@
-Written against v0.2.0.
-
 One entry per symptom, as the reader meets it: the message or behavior, its cause, and the fix.
 
 - [The poster's pages answer 404](#the-posters-pages-answer-404)
