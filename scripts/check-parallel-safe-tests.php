@@ -66,7 +66,7 @@ declare(strict_types=1);
  * path (forward slashes); each row lists the rules it exempts and a reason that
  * argues for each of them. A row suppresses only the rules it names: the file is
  * still scanned for every other rule, so a later change that trips one of those
- * is reported (UAMS-Web/uams-statamic-archive#2939). Only the parallelism rules A, B, C and D can be named;
+ * is reported (UAMS-Web/uams-statamic-archive#2939). Only the parallelism rules A and B can be named;
  * Rule E runs before this lookup, and a row naming any other rule is refused.
  * An entry that no longer matches its rules is a harmless no-op  -  prune it when
  * its reason is resolved.
