@@ -59,9 +59,14 @@ on:
   schedule:
     - cron: '17 6 * * 1'
 
-# A new push to a pull request cancels that pull request's stale run.
+# A new push to a pull request cancels that pull request's stale run, so a pull request keeps one
+# group. Every other run (a push to `main`, a scheduled or manual run) gets a group of its own,
+# keyed on the commit. A shared group would let a later merge cancel the previous merge's run:
+# GitHub keeps one running and one pending run per group and cancels the pending one when another
+# is queued, whatever `cancel-in-progress` says, and a release tags only a commit whose own `CI`
+# run succeeded.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
