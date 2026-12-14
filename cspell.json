@@ -20,12 +20,7 @@
             // Names that cannot be reworded (american-english-prose, first category): PHP-Parser token
             // constants the parallel-safe check matches, and its `scanForAssertNarrowings` function.
             "filename": ["scripts/check-parallel-safe-tests.php"],
-            "words": ["encapsed", "narrowings", "nullsafe", "vararg"]
-        },
-        {
-            // `\nparatest`: a newline escape directly before the tool's name in a string.
-            "filename": ["scripts/check-slowest-class.php"],
-            "words": ["nparatest"]
+            "words": ["encapsed", "narrowings", "nullsafe"]
         },
         {
             // Laravel names: the `Queueable` trait and the `Mailables` namespace of the `Content` class.

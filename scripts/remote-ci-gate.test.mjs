@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
 
-// Every job in the workflows that run on a pull request carries the RUN_REMOTE_CI gate (#16), so a
+// Every job in the workflows that run on a pull request carries the RUN_REMOTE_CI gate (UAMS-Web/statamic-addon-template#16), so a
 // private repository switches remote CI off with a variable instead of deleting the workflows.
 // A job added without it would bill Actions minutes on a private repository, so this fails then.
 const GATE = "vars.RUN_REMOTE_CI != 'false'"
