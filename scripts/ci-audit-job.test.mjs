@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
 
-// The `audit` job in ci.yml runs `composer audit` on every pull request and weekly (#25). The
+// The `audit` job in ci.yml runs `composer audit` on every pull request and weekly (UAMS-Web/statamic-addon-template#25). The
 // pieces that would silently stop it are the schedule leaving `on:`, the command losing
 // `--locked` (so it audits an install nobody made) or `--abandoned=ignore` (so an abandoned
 // package fails it), and the job leaving the `CI` aggregate's `needs:`.

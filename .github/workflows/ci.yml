@@ -26,8 +26,8 @@ name: CI
 # `if: vars.RUN_REMOTE_CI != 'false'`: with the variable set to `false` the jobs report `skipped`
 # and consume no runner minutes; unset, or any other value, runs them as before. A skipped job
 # reports `Success`, so a green required check while the switch is off means nothing ran, not that
-# the code passed; `composer ci` is the gate then. The add-ons generated from this repository are
-# public, where minutes are free and nobody sets the variable, so the gate does nothing there.
+# the code passed; `composer ci` is the gate then. This repository is public, where minutes are
+# free and nobody sets the variable, so the gate does nothing here.
 # `scripts/remote-ci-gate.test.mjs` fails when a job is added without it.
 #
 # REQUIRED CHECKS. `main` requires three status checks by name, through the organization's atomic
@@ -59,9 +59,14 @@ on:
   schedule:
     - cron: '17 6 * * 1'
 
-# A new push to a pull request cancels that pull request's stale run.
+# A new push to a pull request cancels that pull request's stale run, so a pull request keeps one
+# group. Every other run (a push to `main`, a scheduled or manual run) gets a group of its own,
+# keyed on the commit. A shared group would let a later merge cancel the previous merge's run:
+# GitHub keeps one running and one pending run per group and cancels the pending one when another
+# is queued, whatever `cancel-in-progress` says, and a release tags only a commit whose own `CI`
+# run succeeded.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -76,6 +81,8 @@ jobs:
     with:
       linux-only: true
       mutate-paths: src
+      # Both suites run without a host application, so the changed-tests job compares both.
+      changed-tests-paths: tests/Unit tests/Integration
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
@@ -92,7 +99,7 @@ jobs:
           node-version: '22'
 
       # Fails, naming the two entries, when docs/DECISIONS.md is out of order.
-      - run: node scripts/check-decision-log-order.mjs
+      - run: node .claude/skills/decision-log/scripts/check-decision-log-order.mjs
 
 
   audit:
@@ -218,12 +225,12 @@ jobs:
   #   - php85: the locked dependencies on PHP 8.5.
   # The lowest bound is derived from the constraint in `composer.json`, never written here, so
   # raising the floor (when code starts to need a newer `statamic/cms` API) moves this leg with it.
-  # Check names carry no version number for the same reason: the ruleset's list stays stable.
+  # Check names carry no version number, so raising the floor renames no check.
   # Only the `statamic/cms` dependency closure is lowered; the dev tooling stays locked. The
   # update rewrites `composer.lock` in the runner only.
   # Two jobs rather than one matrix job: a job skipped by the RUN_REMOTE_CI gate is skipped before
-  # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})` and
-  # the two required checks below would never report. Each job's `name:` is a required check.
+  # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})`.
+  # Neither name is a required check: `main` requires `CI`, which needs both jobs.
   compatibility-lowest:
     name: Compatibility (lowest statamic/cms)
     runs-on: ubuntu-latest

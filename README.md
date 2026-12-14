@@ -9,7 +9,7 @@ Not released. Nothing here is installable from Packagist yet. The floors it need
 ## Requirements
 
 - PHP 8.4 or later
-- Statamic 6.35 or later (`statamic/cms`)
+- Statamic 6.43.2 or later (`statamic/cms`)
 - `uams-web/aether-shared` 0.3 or later, which Composer installs with the add-on; it serves the shared fields the blueprint imports
 
 ## Installation

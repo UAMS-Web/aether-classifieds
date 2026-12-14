@@ -10,7 +10,7 @@ See the [`design-decision-forks`](../.claude/rules/design-decision-forks.md) rul
 
 ## How to add an entry
 
-Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
+Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `.claude/skills/decision-log/scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
 
 ```markdown
 ## YYYY-MM-DD: <short decision title> (<#issue or area>)
@@ -45,3 +45,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Leaving the middleware in the host and naming it in the add-on's routes: the add-on would not boot without that host class. Moving the `classified_categories` taxonomy blueprint: taxonomies are out of scope for the group moves (`UAMS-Web/uams-statamic#1608`). Requiring the page builder for the two fieldsets: nothing here uses a block or set, and the fieldsets stay with the host.
 
 **Companion.** `UAMS-Web/aether-classifieds#5`, `UAMS-Web/uams-statamic#1618`, `UAMS-Web/uams-statamic#1608`.
+
+## 2026-12-14: The `statamic/cms` floor is `^6.43.2` (aether-classifieds#100)
+
+**Decision.** `composer.json` requires `statamic/cms` `^6.43.2`, in this repository and every other UAMS-Web repository.
+
+**Why.** Decided by the repository owner. `uams-web/patches-statamic-cms` pins an exact 6.43 release and the version in use is on the 6.43 line or later, so the older releases the constraint `^6.35` allowed were not tested.
+
+**Rejected.** Keeping `^6.35`: it promises releases nothing tests.
+
+**Companion.** `UAMS-Web/aether-classifieds#100`.
