@@ -220,13 +220,16 @@ jobs:
   # The add-on promises `statamic/cms` at its `composer.json` constraint and PHP ^8.4, and every
   # job above runs one combination. These legs run the dependency-sensitive checks (Larastan and
   # Pest) against the others:
-  #   - lowest: the lowest `statamic/cms` the constraint allows, with the dependencies it needs
+  #   - lowest: the floor `composer.json` declares for `statamic/cms`, with the dependencies it needs
   #     pulled to their lowest, so an API newer than the declared floor fails here.
   #   - php85: the locked dependencies on PHP 8.5.
-  # The lowest bound is derived from the constraint in `composer.json`, never written here, so
-  # raising the floor (when code starts to need a newer `statamic/cms` API) moves this leg with it.
-  # Check names carry no version number, so raising the floor renames no check.
-  # Only the `statamic/cms` dependency closure is lowered; the dev tooling stays locked. The
+  # The floor is read from the constraint in `composer.json`, never written here, so raising it
+  # (when code starts to need a newer `statamic/cms` API) moves this leg with it. Check names carry
+  # no version number, so raising the floor renames no check.
+  # `uams-web/patches-statamic-cms` requires one exact `statamic/cms` release, so it is lowered in
+  # the same update. When no release of it that `composer.json` allows accepts the floor, the job
+  # fails rather than testing a later release: raise the floor, or widen that constraint.
+  # Only those two dependency closures are lowered; the rest of the dev tooling stays locked. The
   # update rewrites `composer.lock` in the runner only.
   # Two jobs rather than one matrix job: a job skipped by the RUN_REMOTE_CI gate is skipped before
   # a matrix expands, so it would report the literal name `Compatibility (${{ matrix.name }})`.
@@ -243,11 +246,20 @@ jobs:
         with:
           php-version: '8.4'
 
-      - name: Lower statamic/cms and its dependencies to their lowest allowed versions
-        run: composer update statamic/cms --prefer-lowest --with-all-dependencies --no-interaction --no-progress
+      - name: Read the statamic/cms floor from composer.json
+        run: |
+          floor=$(jq -r '.require["statamic/cms"]' composer.json | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)
+          if [ -z "$floor" ]; then echo "::error::composer.json names no three-part statamic/cms floor"; exit 1; fi
+          echo "FLOOR=$floor" >> "$GITHUB_ENV"
 
-      - name: Show the resolved statamic/cms
-        run: composer show statamic/cms | grep -E '^(name|versions)'
+      - name: Lower statamic/cms to its floor, and its dependencies to their lowest allowed versions
+        run: composer update statamic/cms uams-web/patches-statamic-cms --with "statamic/cms:$FLOOR" --prefer-lowest --with-all-dependencies --no-interaction --no-progress
+
+      - name: Fail unless the resolved statamic/cms is the floor
+        run: |
+          composer show statamic/cms --no-ansi | grep -E '^(name|versions)'
+          resolved=$(composer show statamic/cms --format=json | jq -r '.versions[0]')
+          if [ "${resolved#v}" != "$FLOOR" ]; then echo "::error::statamic/cms $resolved is installed; the floor is $FLOOR"; exit 1; fi
 
       - run: composer stan
       - run: composer test
