@@ -42,7 +42,7 @@
             // Character names in the fixtures the tests post and expire: test data, not prose.
             "filename": [
                 "tests/Feature/UnpublishExpiredClassifiedsTest.php",
-                "tests/Integration/Jobs/UnpublishExpiredClassifiedsTest.php",
+                "tests/Support/expiry-fixtures.php",
                 "tests/Integration/Http/Requests/ClassifiedListingRequestTest.php"
             ],
             "words": ["hikaru", "nyota", "uhura"]
