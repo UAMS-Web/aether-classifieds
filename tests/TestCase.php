@@ -105,6 +105,12 @@ abstract class TestCase extends AddonTestCase
             $app['config']->set('cache.stores.outpost.path', $path);
         }
 
+        // Point the local search index at this worker's directory, if any
+        $searchPath = self::searchIndexPath($_SERVER['TEST_TOKEN'] ?? null);
+        if ($searchPath !== null) {
+            $app['config']->set('statamic.search.drivers.local.path', $searchPath);
+        }
+
         // Keep every Stache store in this test's own temporary directory
         $this->contentRoot = sys_get_temp_dir().DIRECTORY_SEPARATOR.'aether-classifieds-'.getmypid().'-'.uniqid();
         $root = str_replace(DIRECTORY_SEPARATOR, '/', $this->contentRoot);
@@ -166,6 +172,23 @@ abstract class TestCase extends AddonTestCase
     public static function outpostCachePath(mixed $token): ?string
     {
         return is_string($token) || is_int($token) ? storage_path("framework/cache/outpost-data-{$token}") : null;
+    }
+
+    /**
+     * The local search index directory for a parallel worker token, or null
+     * outside a parallel run.
+     *
+     * Saving a user or an entry updates the `default` search index, and
+     * Statamic's local driver makes its directory with a check followed by a
+     * plain `mkdir`, so two workers sharing one directory can fail with
+     * "mkdir(): File exists" (#106).
+     *
+     * @param  mixed  $token  The parallel worker token, or null outside a parallel run.
+     * @return ?string The worker's index directory, or null without a usable token.
+     */
+    public static function searchIndexPath(mixed $token): ?string
+    {
+        return is_string($token) || is_int($token) ? storage_path("statamic/search-{$token}") : null;
     }
 
     /**

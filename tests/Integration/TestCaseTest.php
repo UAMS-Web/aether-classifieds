@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\File;
 use Statamic\Addons\Manifest;
 use UAMSWeb\Aether\Classifieds\Tests\TestCase;
 
@@ -26,4 +27,22 @@ it("boots Statamic on this worker's own add-on manifest", function (): void {
     $expected = TestCase::addonsCachePath($_SERVER['TEST_TOKEN'] ?? null) ?? 'bootstrap/cache/addons.php';
 
     expect(app(Manifest::class)->manifestPath)->toBe(app()->basePath($expected));
+});
+
+it('names a search index directory per parallel worker', function (): void {
+    // A worker token names its own directory, and no token leaves Statamic's path alone
+    expect(TestCase::searchIndexPath('2'))->toBe(storage_path('statamic/search-2'))
+        ->and(TestCase::searchIndexPath(3))->toBe(storage_path('statamic/search-3'))
+        ->and(TestCase::searchIndexPath(null))->toBeNull();
+});
+
+it("writes a saved user's search index under this worker's own directory", function (): void {
+    // In a parallel run the worker's own directory, and Statamic's usual one in a serial run
+    $expected = TestCase::searchIndexPath($_SERVER['TEST_TOKEN'] ?? null) ?? storage_path('statamic/search');
+    File::deleteDirectory($expected);
+
+    posterNamed('ada@example.com', 'Ada Poster');
+
+    expect(config('statamic.search.drivers.local.path'))->toBe($expected)
+        ->and($expected)->toBeDirectory();
 });
