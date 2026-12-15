@@ -16,8 +16,9 @@ covers(ClassifiedListingController::class);
  *
  * The templates render inside the host's layout, so the tests supply stand-ins for the layout and the
  * partials the views call (`tests/Support/views`) and for the host's `civil_date` modifier. A listing is
- * saved to the test's own temporary content directory. The poster's pages are tested in three classes
- * (`ClassifiedListingIndexTest`, `ClassifiedListingFormTest`, `ClassifiedListingWriteTest`) so a parallel
+ * saved to the test's own temporary content directory. The poster's pages are tested in four classes
+ * (`ClassifiedListingIndexTest`, `ClassifiedListingPagesTest`, `ClassifiedListingFormTest`,
+ * `ClassifiedListingWriteTest`) so a parallel
  * run spreads them over workers.
  *
  * @command  vendor/bin/pest tests/Integration/Http/ClassifiedListingWriteTest.php
