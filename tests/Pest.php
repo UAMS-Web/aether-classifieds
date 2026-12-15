@@ -33,6 +33,9 @@ use UAMSWeb\Aether\Classifieds\Tests\TestCase;
 
 pest()->extend(TestCase::class)->in('Integration');
 
+// The fixtures the two expiry job test files share
+require_once __DIR__.'/Support/expiry-fixtures.php';
+
 if (! function_exists('mustBe')) {
     /**
      * Narrow a value to an instance of a class, failing by name when it is not one.

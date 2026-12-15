@@ -34,7 +34,8 @@
                 "src/Http/Controllers/ClassifiedListingController.php",
                 "tests/Feature/ClassifiedsPostingTest.php",
                 "tests/Integration/Http/ClassifiedListingFormTest.php",
-                "tests/Integration/Http/ClassifiedListingIndexTest.php"
+                "tests/Integration/Http/ClassifiedListingIndexTest.php",
+                "tests/Integration/Http/ClassifiedListingPagesTest.php"
             ],
             "words": ["uncacheable", "dont"]
         },
@@ -42,7 +43,7 @@
             // Character names in the fixtures the tests post and expire: test data, not prose.
             "filename": [
                 "tests/Feature/UnpublishExpiredClassifiedsTest.php",
-                "tests/Integration/Jobs/UnpublishExpiredClassifiedsTest.php",
+                "tests/Support/expiry-fixtures.php",
                 "tests/Integration/Http/Requests/ClassifiedListingRequestTest.php"
             ],
             "words": ["hikaru", "nyota", "uhura"]
