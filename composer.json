@@ -82,7 +82,7 @@
     "config": {
         "sort-packages": true,
         "platform": {
-            "php": "8.4.27"
+            "php": "8.4.28"
         },
         "allow-plugins": {
             "cweagans/composer-patches": true,
