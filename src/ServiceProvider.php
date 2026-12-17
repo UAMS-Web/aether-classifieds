@@ -7,6 +7,7 @@ namespace UAMSWeb\Aether\Classifieds;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -41,18 +42,32 @@ class ServiceProvider extends AddonServiceProvider
      * must match `vite.config.js`; the built files are committed under
      * `resources/dist`.
      *
+     * Assigned in the constructor rather than as a property default: coverage
+     * drivers do not report a property default as an executable line, so
+     * mutation testing could not reach it there.
+     *
      * @var array{input: list<string>, publicDirectory: string}
      */
-    // A property default holds no executable line, so coverage reports each item as uncovered
-    // although tests/Unit/ViteBuildTest.php pins the whole array against vite.config.js.
-    // @pest-mutate-ignore: RemoveArrayItem
-    protected $vite = [
-        'input' => [
-            'resources/js/cp.js',
-            'resources/css/cp.css',
-        ],
-        'publicDirectory' => 'resources/dist',
-    ];
+    protected $vite;
+
+    /**
+     * Create the provider and set the Vite build.
+     *
+     * @param  Application  $app
+     */
+    public function __construct($app)
+    {
+        parent::__construct($app);
+
+        // Point Statamic at the Control Panel entry points and the committed build
+        $this->vite = [
+            'input' => [
+                'resources/js/cp.js',
+                'resources/css/cp.css',
+            ],
+            'publicDirectory' => 'resources/dist',
+        ];
+    }
 
     /**
      * The add-on's query scopes, which Statamic registers under their snake-case

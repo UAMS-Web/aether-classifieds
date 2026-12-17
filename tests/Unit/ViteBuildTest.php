@@ -50,10 +50,10 @@ function viteBuildRoot(): string
 }
 
 it('points the provider at entry files that exist', function (): void {
-    // Read the provider's entry files and expect at least one
+    // Read the provider's entry files and expect exactly the two Control Panel entries
     $vite = viteBuildProperty();
 
-    expect($vite['input'])->not->toBeEmpty();
+    expect($vite['input'])->toBe(['resources/js/cp.js', 'resources/css/cp.css']);
 
     // Expect every entry file on disk
     foreach ($vite['input'] as $entry) {
