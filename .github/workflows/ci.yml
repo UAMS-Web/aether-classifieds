@@ -79,6 +79,9 @@ jobs:
     # Budget kill-switch: see the RUN_REMOTE_CI note in the header.
     if: vars.RUN_REMOTE_CI != 'false'
     with:
+      # Raises statamic/cms and its dependencies to the newest versions the constraint allows, then runs
+      # `composer stan` and `composer test`, so a new Statamic release that breaks the add-on fails here (#132).
+      compatibility-highest: true
       linux-only: true
       mutate-paths: src
       # Both suites run without a host application, so the changed-tests job compares both.
