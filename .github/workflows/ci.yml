@@ -220,9 +220,10 @@ jobs:
       # Dependency-free, so it needs PHP and nothing else.
       - run: composer test:parallel-safe
 
-  # The add-on promises `statamic/cms` at its `composer.json` constraint and PHP ^8.4, and every
-  # job above runs one combination. These legs run the dependency-sensitive checks (Larastan and
-  # Pest) against the others:
+  # The add-on promises `statamic/cms` at its `composer.json` constraint and PHP ^8.4. Every job
+  # above runs the locked combination, except the chain's `Compatibility highest statamic/cms`,
+  # which raises `statamic/cms` to the newest the constraint allows. These legs run the
+  # dependency-sensitive checks (Larastan and Pest) against the others:
   #   - lowest: the floor `composer.json` declares for `statamic/cms`, with the dependencies it needs
   #     pulled to their lowest, so an API newer than the declared floor fails here.
   #   - php85: the locked dependencies on PHP 8.5.
