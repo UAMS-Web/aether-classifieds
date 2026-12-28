@@ -4,7 +4,7 @@ A Statamic add-on that serves a classifieds board: the `classifieds` collection'
 
 ## Status
 
-Not released. Nothing here is installable from Packagist yet. The floors it needs are under [Requirements](#requirements).
+Released and installable from Packagist. See the [releases](https://github.com/UAMS-Web/aether-classifieds/releases) for the current version. The floors it needs are under [Requirements](#requirements).
 
 ## Requirements
 
@@ -14,7 +14,7 @@ Not released. Nothing here is installable from Packagist yet. The floors it need
 
 ## Installation
 
-Once the add-on is published, require it in the host application:
+Require the add-on in the host application:
 
 ```sh
 composer require uams-web/aether-classifieds
@@ -37,7 +37,7 @@ The host owns the content and the pieces the board renders through:
 
 - the `classifieds` collection and the `classified_categories` taxonomy definitions, and the taxonomy's blueprint;
 - the site the pages belong to (`inside_classifieds` by default);
-- the `images` asset container the poster's uploads go to;
+- the `images` asset container the poster's uploads go to (required: a listing with images cannot be saved without it);
 - the layout partials the templates render through (`layout/article`, `layout/entry-content` and `page_builder/components/container_row`);
 - the `layout` view (`resources/views/layout.antlers.html`), which Statamic renders every page template inside. `classifieds/index`, `show`, `my_listings` and `post_form` fill it through `{{ template_content }}`, so a host without one answers each of their pages with a 500 and `View [layout] not found.`;
 - the `civil_date` modifier, which `classifieds/show` and `classifieds/my_listings` format a listing's expiration date with. A host without it answers both pages with a 500 and `Modifier [civil_date] not found`, at render time and not at install.
