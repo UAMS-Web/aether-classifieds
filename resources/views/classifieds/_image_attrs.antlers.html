@@ -1,0 +1,19 @@
+{{#
+	@name Sized image attributes
+	@desc Prints the `src`, `srcset` and `sizes` attributes of an `img` for a stored image, resized by
+	      `glide` to the widths the page shows it at (UAMS-Web/aether-classifieds#154). Call it inside the
+	      image's own scope, inside the tag: `<img {{ partial:classifieds/image_attrs :src_id="id"
+	      :src_url="url" :ext="extension" w1="455" w2="910" sizes="455px" }} alt="...">`. An SVG or a
+	      GIF prints its stored address alone: glide cannot resize a vector, and resizing would flatten
+	      an animation.
+	@param src_id   The asset's id, which glide resizes.
+	@param src_url  The asset's stored address, printed for an SVG or a GIF and when no id is given.
+	@param ext      The asset's extension.
+	@param w1       The first width, in pixels. Widths are resized by width only, so each image keeps its shape.
+	@param w2       Optional. A second, larger width.
+	@param w3       Optional. A third width.
+	@param w4       Optional. A fourth width.
+	@param sizes    The `sizes` attribute: how wide the page shows the image.
+#}}
+{{ $ext_lower = ext | lower }}
+{{ if ! src_id || $ext_lower == 'svg' || $ext_lower == 'gif' }}src="{{ src_url }}"{{ else }}{{ $g1 = {glide :src="src_id" :w="w1" absolute="false"} }}{{ $srcset = $g1 + ' ' + w1 + 'w' }}{{ if w2 }}{{ $g2 = {glide :src="src_id" :w="w2" absolute="false"} }}{{ $srcset = $srcset + ', ' + $g2 + ' ' + w2 + 'w' }}{{ /if }}{{ if w3 }}{{ $g3 = {glide :src="src_id" :w="w3" absolute="false"} }}{{ $srcset = $srcset + ', ' + $g3 + ' ' + w3 + 'w' }}{{ /if }}{{ if w4 }}{{ $g4 = {glide :src="src_id" :w="w4" absolute="false"} }}{{ $srcset = $srcset + ', ' + $g4 + ' ' + w4 + 'w' }}{{ /if }}src="{{ $g1 }}" srcset="{{ $srcset }}" sizes="{{ sizes }}"{{ /if }}
