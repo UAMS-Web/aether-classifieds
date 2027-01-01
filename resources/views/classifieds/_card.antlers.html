@@ -16,7 +16,7 @@
 	<div class="card h-100{{ if card_align == 'left' }} card-align-left{{ /if }}">
 		{{ featured_image }}
 			<div class="card-img-top">
-				<picture><img src="{{ url }}" alt="{{ alt | entities }}" loading="lazy"></picture>
+				<picture><img {{ partial:classifieds/image_attrs :src_id="id" :src_url="url" :ext="extension" w1="455" w2="910" sizes="(min-width: 456px) 455px, 100vw" }} alt="{{ alt | entities }}" loading="lazy"></picture>
 			</div>
 		{{ /featured_image }}
 		<div class="card-body">

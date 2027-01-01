@@ -57,7 +57,7 @@
 
 			{{ featured_image }}
 				<figure class="classified-featured-image">
-					<img src="{{ url }}" alt="{{ alt | entities }}">
+					<img {{ partial:classifieds/image_attrs :src_id="id" :src_url="url" :ext="extension" w1="480" w2="768" w3="1110" w4="1600" sizes="(min-width: 1200px) 1110px, 100vw" }} alt="{{ alt | entities }}">
 				</figure>
 			{{ /featured_image }}
 
@@ -72,7 +72,7 @@
 				<div class="classified-gallery">
 					{{ gallery }}
 						<figure class="classified-gallery-item">
-							<img src="{{ url }}" alt="{{ alt | entities }}" loading="lazy">
+							<img {{ partial:classifieds/image_attrs :src_id="id" :src_url="url" :ext="extension" w1="480" w2="768" w3="1110" w4="1600" sizes="(min-width: 1200px) 1110px, 100vw" }} alt="{{ alt | entities }}" loading="lazy">
 						</figure>
 					{{ /gallery }}
 				</div>
