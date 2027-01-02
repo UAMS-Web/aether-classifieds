@@ -26,7 +26,7 @@ Statamic discovers the add-on from the package, and it appears under Addons in t
 
 - **The `classified` blueprint** for the `classifieds` collection, read from the add-on in place of the host's `resources/blueprints/collections/classifieds/`. A blueprint saved in the Control Panel is written to the host's `resources/blueprints/vendor/collections/classifieds/`, which wins. Serving a collection's blueprint from an add-on needs the `statamic/cms` patch in `UAMS-Web/patches-statamic-cms` (`statamic-blueprint-namespace-slash.patch`, upstream `statamic/cms#15881`) until Statamic ships the fix.
 - **The board's templates**: `classifieds/index`, `show`, `my_listings`, `post_form`, `_card` and `_listing`, and the expiry notice `emails/classifieds/listing-expired`. They are added after the host's views, so a host copy of any of them wins.
-- **The poster's pages** under `<classifieds site URL>/my-listings`, named `classifieds.listings.index`, `create`, `store`, `edit`, `update` and `destroy`, registered ahead of Statamic's catch-all.
+- **The poster's pages** under `<classifieds site URL>/my-listings`, named `classifieds.listings.index`, `create`, `store`, `edit`, `update`, `remove` and `destroy`, registered ahead of Statamic's catch-all.
 - **The `classifieds-post` and `classifieds-edit` rate limiters**, keyed by account and then by address.
 - **The `live_classifieds` query scope** and the `is_expired` computed field, which share one definition of expiry.
 - **The expiry job**, `UnpublishExpiredClassifieds`, scheduled in the display timezone.

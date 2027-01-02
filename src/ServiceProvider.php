@@ -230,6 +230,7 @@ class ServiceProvider extends AddonServiceProvider
                 Route::get('new', [ClassifiedListingController::class, 'create'])->name('create');
                 Route::post('/', [ClassifiedListingController::class, 'store'])->name('store')->middleware('throttle:classifieds-post');
                 Route::get('{listing}/edit', [ClassifiedListingController::class, 'edit'])->name('edit');
+                Route::get('{listing}/remove', [ClassifiedListingController::class, 'confirmRemoval'])->name('remove');
                 Route::put('{listing}', [ClassifiedListingController::class, 'update'])->name('update')->middleware('throttle:classifieds-edit');
                 Route::delete('{listing}', [ClassifiedListingController::class, 'destroy'])->name('destroy')->middleware('throttle:classifieds-edit');
             });

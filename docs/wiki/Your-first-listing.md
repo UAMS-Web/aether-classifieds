@@ -24,7 +24,7 @@ From `/my-listings`, choose the listing's edit link. The form opens with the sav
 
 ## 5. Remove a listing
 
-From `/my-listings`, choose the listing's remove link. The listing is deleted and the page confirms it by title.
+From `/my-listings`, choose the listing's remove link. A page names the listing and asks "Remove this listing?". Choose "Remove" and the listing and its images are deleted, and `/my-listings` confirms it by title; choose "Keep it" to go back with the listing unchanged.
 
 ## Go further
 

@@ -63,6 +63,7 @@ class ClassifiedListingController extends Controller
             'expiration_date' => $entry->get('expiration_date'),
             'edit_url' => route('classifieds.listings.edit', ['listing' => $entry->id()]),
             'delete_url' => route('classifieds.listings.destroy', ['listing' => $entry->id()]),
+            'remove_url' => route('classifieds.listings.remove', ['listing' => $entry->id()]),
         ])->all();
 
         return $this->render('classifieds/my_listings', 'My listings', [
@@ -135,6 +136,22 @@ class ClassifiedListingController extends Controller
         $this->writer->update($entry, $request->validated(), $this->uploads($request));
 
         return redirect()->to($this->listingUrl($entry));
+    }
+
+    /**
+     * Ask the signed-in user to confirm the removal of one of their listings. Nothing is changed.
+     *
+     * @param  string  $listing  The listing's entry id.
+     */
+    public function confirmRemoval(string $listing): Response
+    {
+        $title = $this->owned($listing)->get('title');
+
+        return $this->render('classifieds/remove_listing', 'Remove this listing?', [
+            'listing_title' => is_string($title) ? $title : 'Untitled listing',
+            'delete_url' => route('classifieds.listings.destroy', ['listing' => $listing]),
+            'my_listings_url' => route('classifieds.listings.index'),
+        ]);
     }
 
     /**

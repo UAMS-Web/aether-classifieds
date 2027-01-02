@@ -110,7 +110,7 @@ it('takes its shared fields from aether-shared, with no host fieldset loaded', f
 
 it('serves the board templates and the expiry notice under their own names', function (): void {
     // Expect each view the board and the job render to resolve
-    foreach (['index', 'show', 'my_listings', 'post_form', '_card', '_listing'] as $view) {
+    foreach (['index', 'show', 'my_listings', 'post_form', 'remove_listing', '_card', '_listing'] as $view) {
         expect(View::exists('classifieds.'.$view))->toBeTrue();
     }
 
