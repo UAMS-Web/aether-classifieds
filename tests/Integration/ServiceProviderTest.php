@@ -160,12 +160,13 @@ it('routes the poster pages under the classifieds site, with their names unchang
     new ReflectionMethod(ServiceProvider::class, 'registerListingRoutes')->invoke(app()->getProvider(ServiceProvider::class));
     Route::getRoutes()->refreshNameLookups();
 
-    // Expect the six routes, their verbs and their middleware
+    // Expect the seven routes, their verbs and their middleware
     $expected = [
         'classifieds.listings.index' => ['GET', 'inside/classifieds/my-listings', 'index'],
         'classifieds.listings.create' => ['GET', 'inside/classifieds/my-listings/new', 'create'],
         'classifieds.listings.store' => ['POST', 'inside/classifieds/my-listings', 'store'],
         'classifieds.listings.edit' => ['GET', 'inside/classifieds/my-listings/{listing}/edit', 'edit'],
+        'classifieds.listings.remove' => ['GET', 'inside/classifieds/my-listings/{listing}/remove', 'confirmRemoval'],
         'classifieds.listings.update' => ['PUT', 'inside/classifieds/my-listings/{listing}', 'update'],
         'classifieds.listings.destroy' => ['DELETE', 'inside/classifieds/my-listings/{listing}', 'destroy'],
     ];

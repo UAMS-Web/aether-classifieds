@@ -298,6 +298,7 @@ class ClassifiedListingController extends Controller
     private function errors(): array
     {
         // `MessageBag::all()` already returns a list, so re-indexing it changes nothing
+        // owner: @joshdaugherty, review: 2027-04-02
         // @pest-mutate-ignore: UnwrapArrayValues
         return array_values($this->errorBag()->all());
     }
