@@ -4,15 +4,15 @@ It assumes the add-on is installed (see [Installation (README)](https://github.c
 
 ## 1. Open the poster's pages
 
-Sign in on the front end, then visit `/my-listings` on the classifieds site (`inside_classifieds` unless `site` is changed). The page lists the account's own listings, newest first, each with its edit and remove links, and a link to post a new one. A visitor who is not signed in is sent to the front-end login page and brought back afterward.
+Sign in on the front end, then visit `/my-listings` on the classifieds site (`inside_classifieds` by default). The page lists the account's own listings, newest first, each with an **Edit** link and a **Remove** button, and a **Post a listing** button. A listing posted from the front end is always saved to `inside_classifieds`, whatever `site` names. A visitor who is not signed in is sent to the front-end login page and brought back afterward.
 
 ## 2. Post a listing
 
-Choose the link to post a listing. The form opens with the account's name and email filled into the contact fields. A listing needs a title (up to 200 characters, without `<` or `>`) and a contact name and email. A description, a price, categories, a phone number, a location and up to 12 images are optional.
+Choose **Post a listing**. The form opens with the account's name and email filled into the contact fields. A listing needs a title (up to 200 characters, without `<` or `>`) and a contact name (up to 200 characters) and email (up to 200 characters). Optional: a description (up to 10,000 characters), a price (0 to 100,000,000), categories, a phone number (up to 50 characters), a location (up to 200 characters) and up to 12 images.
 
-Submit the form. The poster is sent to the new listing. Its expiration date is the listing period from today, 90 days by default.
+Choose **Post listing**. The poster is sent to the new listing. Its expiration date is the listing period from today, 90 days by default.
 
-**Note:** the first image becomes the featured image and the rest the gallery, in upload order. The file types and the size limit are the `images` container's own rules, so an upload here is held to what a Control Panel upload is.
+**Note:** the first image becomes the featured image and the rest the gallery, in upload order. The file types and the size limit are the `images` container's own rules, so an upload here is held to what a Control Panel upload is. The `images` container must exist: a listing with images cannot be saved without it.
 
 ## 3. Find it on the board
 
@@ -20,11 +20,13 @@ The board's index, `classifieds/index`, shows live listings: a listing whose exp
 
 ## 4. Edit a listing
 
-From `/my-listings`, choose the listing's edit link. The form opens with the saved values. Change a field and submit; the poster is sent back to the listing. Only the account that posted a listing can open its edit page.
+From `/my-listings`, choose the listing's **Edit** link. The form opens with the saved values. Change a field and choose **Save changes**; the poster is sent back to the listing. Only the account that posted a listing can open its edit page.
+
+An edit does not move the expiration date. New images replace the old set, and the old image files are deleted.
 
 ## 5. Remove a listing
 
-From `/my-listings`, choose the listing's remove link. The listing is deleted and the page confirms it by title.
+From `/my-listings`, choose the listing's **Remove** button. The listing is deleted along with its images, and the page confirms it by title.
 
 ## Go further
 
