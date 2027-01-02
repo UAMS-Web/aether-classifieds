@@ -12,8 +12,8 @@
 
 {{# Whether the listing has expired comes from the `is_expired` computed field, which
 	shares one definition with the board index (`UAMSWeb\Aether\Classifieds\Support\ClassifiedExpiry`),
-	so a listing cannot be on the board while its own page calls it expired. The stored date
-	is read with `civil_date`: `format` would shift a date-only value into the previous day. #}}
+	so a listing cannot be on the board while its own page calls it expired. The stored dates
+	are read with `civil_date`: `format` would shift a date-only value into the previous day. #}}
 {{ $is_expired = is_expired }}
 {{ $expires_on = expiration_date | civil_date }}
 
@@ -47,7 +47,7 @@
 				{{ /if }}
 				{{ if date }}
 					<dt>Posted</dt>
-					<dd><time datetime="{{ date | format('Y-m-d') }}">{{ date | format('F j, Y') }}</time></dd>
+					<dd><time datetime="{{ date | civil_date }}">{{ date | civil_date:F j, Y }}</time></dd>
 				{{ /if }}
 				{{ if expiration_date && !$is_expired }}
 					<dt>Expires</dt>
