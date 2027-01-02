@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Statamic\Auth\User as StatamicUser;
 use Statamic\Facades\Term;
@@ -112,4 +113,66 @@ it('lists the categories unchecked on the posting form', function (): void {
     $this->actingAs(posterNamed('ada@example.com', 'Ada Poster'))->get('/my-listings/new')->assertOk()
         ->assertSee('value="furniture">', false)
         ->assertDontSee('checked', false);
+});
+
+it('describes the price and images fields by their help texts and says what the contact fields are for', function (): void {
+    $this->actingAs(posterNamed('ada@example.com', 'Ada Poster'))->get('/my-listings/new')->assertOk()
+        ->assertSee('aria-describedby="classified-price-help"', false)
+        ->assertSee('<div class="form-text" id="classified-price-help">Leave blank', false)
+        ->assertSee('aria-describedby="classified-images-help"', false)
+        ->assertSee('<div class="form-text" id="classified-images-help">Up to 12 images.', false)
+        ->assertSee('autocomplete="name"', false)
+        ->assertSee('autocomplete="email"', false)
+        ->assertSee('autocomplete="tel"', false)
+        ->assertDontSee('aria-invalid', false)
+        ->assertDontSee('invalid-feedback', false);
+});
+
+it('marks each wrong field after a failed save and ties it to its own message', function (): void {
+    savedCategory('furniture', 'Furniture');
+    $long = str_repeat('x', 10001);
+
+    $response = $this->actingAs(posterNamed('ada@example.com', 'Ada Poster'))
+        ->from('/my-listings/new')
+        ->followingRedirects()
+        ->post('/my-listings', [
+            'title' => '<b>',
+            'description' => $long,
+            'price' => '-1',
+            'classified_categories' => ['no-such-category'],
+            'contact_name' => '',
+            'contact_email' => 'nobody',
+            'contact_phone' => str_repeat('5', 51),
+            'location' => str_repeat('x', 201),
+            'images' => [UploadedFile::fake()->create('notes.txt', 1), UploadedFile::fake()->create('more.txt', 1)],
+        ])
+        ->assertOk()
+        ->assertSee('<div class="alert alert-danger" role="alert">', false)
+        ->assertSee('<li>The title cannot contain the characters &lt; or &gt;.</li>', false)
+        ->assertSee('aria-describedby="classified-price-help classified-price-error"', false)
+        ->assertSee('aria-describedby="classified-images-help classified-images-error"', false)
+        ->assertSee('id="classified-title-error">The title cannot contain the characters &lt; or &gt;.</div>', false)
+        ->assertSee('id="classified-categories-error">Choose categories from the list.</div>', false);
+
+    $html = (string) $response->getContent();
+
+    foreach (['title', 'description', 'price', 'categories', 'images', 'contact-name', 'contact-email', 'contact-phone', 'location'] as $field) {
+        expect($html)->toContain('id="classified-'.$field.'-error">');
+    }
+
+    // Nine controls and one category checkbox
+    expect(substr_count($html, 'aria-invalid="true"'))->toBe(9);
+});
+
+it('leaves the fields of a failed save that were right unmarked', function (): void {
+    $response = $this->actingAs(posterNamed('ada@example.com', 'Ada Poster'))
+        ->from('/my-listings/new')
+        ->followingRedirects()
+        ->post('/my-listings', listingSubmission(['title' => '']))
+        ->assertOk();
+
+    $html = (string) $response->getContent();
+
+    expect(substr_count($html, 'aria-invalid="true"'))->toBe(1)
+        ->and($html)->toContain('id="classified-title-error"');
 });

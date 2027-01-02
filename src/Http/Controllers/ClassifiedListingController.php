@@ -10,6 +10,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
 use Illuminate\Support\MessageBag;
+use Illuminate\Support\Str;
 use Illuminate\Support\ViewErrorBag;
 use Statamic\Auth\User as StatamicUser;
 use Statamic\Entries\Entry;
@@ -269,6 +270,7 @@ class ClassifiedListingController extends Controller
             'values' => $values,
             'categories' => $this->categories($selected),
             'form_errors' => $this->errors(),
+            'field_errors' => $this->fieldErrors(),
             'max_images' => ClassifiedListingRequest::maxImages(),
             'my_listings_url' => route('classifieds.listings.index'),
         ]);
@@ -295,18 +297,45 @@ class ClassifiedListingController extends Controller
      */
     private function errors(): array
     {
-        $bag = session('errors');
-
-        if (! $bag instanceof ViewErrorBag) {
-            return [];
-        }
-
-        /** @var MessageBag $messages */
-        $messages = $bag->getBag('default');
-
         // `MessageBag::all()` already returns a list, so re-indexing it changes nothing
         // @pest-mutate-ignore: UnwrapArrayValues
-        return array_values($messages->all());
+        return array_values($this->errorBag()->all());
+    }
+
+    /**
+     * Each wrong field's messages as one text, keyed by field. A message about one item of a list
+     * field, such as `images.1`, belongs to that field.
+     *
+     * @return array<string, string>
+     */
+    private function fieldErrors(): array
+    {
+        $fields = [];
+
+        foreach ($this->errorBag()->keys() as $key) {
+            $field = Str::before($key, '.');
+
+            foreach ($this->errorBag()->get($key) as $message) {
+                if (is_string($message)) {
+                    $fields[$field][$message] = $message;
+                }
+            }
+        }
+
+        return array_map(fn (array $messages): string => implode(' ', $messages), $fields);
+    }
+
+    /**
+     * The errors a failed submission flashed; empty when there were none.
+     */
+    private function errorBag(): MessageBag
+    {
+        $errors = session('errors');
+
+        /** @var MessageBag $bag */
+        $bag = $errors instanceof ViewErrorBag ? $errors->getBag('default') : new MessageBag;
+
+        return $bag;
     }
 
     /**
