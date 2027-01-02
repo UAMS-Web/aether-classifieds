@@ -10,7 +10,7 @@ The defaults merge under the `classifieds` config key. Publish the file to chang
 | `images.max_files` | integer | `12` | Images one listing may carry. |
 | `expiry.enabled` | boolean | `true` (`CLASSIFIEDS_EXPIRY_ENABLED`) | Whether the add-on schedules the expiry job. |
 | `expiry.cron` | cron expression | `5 0 * * *` (`CLASSIFIEDS_EXPIRY_CRON`) | When the expiry job runs, read in Statamic's display timezone. |
-| `site` | site handle | `inside_classifieds` | The site the poster's pages are served under. A handle no site carries leaves the routes unregistered. A new listing is always saved to `inside_classifieds`, whatever this names, so keep the default. |
+| `site` | site handle | `inside_classifieds` | The site the poster's pages are served under, and the site a new listing is saved to. A handle no site carries leaves the routes unregistered. A new listing is saved to this site. |
 | `middleware` | list | `statamic.web`, then a redirect of a visitor who is not signed in | What runs before the poster's pages, in order. |
 
 ## Image rules

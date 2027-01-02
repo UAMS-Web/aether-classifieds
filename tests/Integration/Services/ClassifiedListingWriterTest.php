@@ -366,3 +366,15 @@ it('files a new listing under the classifieds site, whichever site the applicati
 
     expect($entry->locale())->toBe('inside_classifieds');
 });
+
+it('saves a new listing to the site the `classifieds.site` setting names', function (): void {
+    Site::setSites([
+        'inside_classifieds' => ['name' => 'Inside Classifieds', 'url' => '/classifieds/', 'locale' => 'en_US'],
+        'board' => ['name' => 'Board', 'url' => '/board/', 'locale' => 'en_US'],
+    ]);
+    config()->set('classifieds.site', 'board');
+
+    $entry = gateWriter()->create('user-1', gateWriterFields(), []);
+
+    expect($entry->locale())->toBe('board');
+});

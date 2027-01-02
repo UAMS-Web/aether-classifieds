@@ -10,6 +10,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Collection;
 use Illuminate\Support\MessageBag;
+use Illuminate\Support\Str;
 use Illuminate\Support\ViewErrorBag;
 use Statamic\Auth\User as StatamicUser;
 use Statamic\Entries\Entry;
@@ -63,6 +64,7 @@ class ClassifiedListingController extends Controller
             'expiration_date' => $entry->get('expiration_date'),
             'edit_url' => route('classifieds.listings.edit', ['listing' => $entry->id()]),
             'delete_url' => route('classifieds.listings.destroy', ['listing' => $entry->id()]),
+            'remove_url' => route('classifieds.listings.remove', ['listing' => $entry->id()]),
         ])->all();
 
         return $this->render('classifieds/my_listings', 'My listings', [
@@ -135,6 +137,22 @@ class ClassifiedListingController extends Controller
         $this->writer->update($entry, $request->validated(), $this->uploads($request));
 
         return redirect()->to($this->listingUrl($entry));
+    }
+
+    /**
+     * Ask the signed-in user to confirm the removal of one of their listings. Nothing is changed.
+     *
+     * @param  string  $listing  The listing's entry id.
+     */
+    public function confirmRemoval(string $listing): Response
+    {
+        $title = $this->owned($listing)->get('title');
+
+        return $this->render('classifieds/remove_listing', 'Remove this listing?', [
+            'listing_title' => is_string($title) ? $title : 'Untitled listing',
+            'delete_url' => route('classifieds.listings.destroy', ['listing' => $listing]),
+            'my_listings_url' => route('classifieds.listings.index'),
+        ]);
     }
 
     /**
@@ -252,6 +270,7 @@ class ClassifiedListingController extends Controller
             'values' => $values,
             'categories' => $this->categories($selected),
             'form_errors' => $this->errors(),
+            'field_errors' => $this->fieldErrors(),
             'max_images' => ClassifiedListingRequest::maxImages(),
             'my_listings_url' => route('classifieds.listings.index'),
         ]);
@@ -278,18 +297,46 @@ class ClassifiedListingController extends Controller
      */
     private function errors(): array
     {
-        $bag = session('errors');
+        // `MessageBag::all()` already returns a list, so re-indexing it changes nothing
+        // owner: @joshdaugherty, review: 2027-04-02
+        // @pest-mutate-ignore: UnwrapArrayValues
+        return array_values($this->errorBag()->all());
+    }
 
-        if (! $bag instanceof ViewErrorBag) {
-            return [];
+    /**
+     * Each wrong field's messages as one text, keyed by field. A message about one item of a list
+     * field, such as `images.1`, belongs to that field.
+     *
+     * @return array<string, string>
+     */
+    private function fieldErrors(): array
+    {
+        $fields = [];
+
+        foreach ($this->errorBag()->keys() as $key) {
+            $field = Str::before($key, '.');
+
+            foreach ($this->errorBag()->get($key) as $message) {
+                if (is_string($message)) {
+                    $fields[$field][$message] = $message;
+                }
+            }
         }
 
-        /** @var MessageBag $messages */
-        $messages = $bag->getBag('default');
+        return array_map(fn (array $messages): string => implode(' ', $messages), $fields);
+    }
 
-        // `MessageBag::all()` already returns a list, so re-indexing it changes nothing
-        // @pest-mutate-ignore: UnwrapArrayValues
-        return array_values($messages->all());
+    /**
+     * The errors a failed submission flashed; empty when there were none.
+     */
+    private function errorBag(): MessageBag
+    {
+        $errors = session('errors');
+
+        /** @var MessageBag $bag */
+        $bag = $errors instanceof ViewErrorBag ? $errors->getBag('default') : new MessageBag;
+
+        return $bag;
     }
 
     /**

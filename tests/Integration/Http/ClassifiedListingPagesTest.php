@@ -85,6 +85,7 @@ it('renders every poster page in the site layout with its title', function (stri
     'my listings' => ['/my-listings', 'My listings'],
     'the posting form' => ['/my-listings/new', 'Post a listing'],
     'the edit form' => ['/my-listings/{id}/edit', 'Edit listing'],
+    'the confirming page' => ['/my-listings/{id}/remove', 'Remove this listing?'],
 ]);
 
 it('refuses a request with no resolvable poster with a 403, whichever action asks', function (string $action): void {

@@ -110,7 +110,7 @@ it('takes its shared fields from aether-shared, with no host fieldset loaded', f
 
 it('serves the board templates and the expiry notice under their own names', function (): void {
     // Expect each view the board and the job render to resolve
-    foreach (['index', 'show', 'my_listings', 'post_form', '_card', '_listing'] as $view) {
+    foreach (['index', 'show', 'my_listings', 'post_form', 'remove_listing', '_card', '_listing'] as $view) {
         expect(View::exists('classifieds.'.$view))->toBeTrue();
     }
 
@@ -160,12 +160,13 @@ it('routes the poster pages under the classifieds site, with their names unchang
     new ReflectionMethod(ServiceProvider::class, 'registerListingRoutes')->invoke(app()->getProvider(ServiceProvider::class));
     Route::getRoutes()->refreshNameLookups();
 
-    // Expect the six routes, their verbs and their middleware
+    // Expect the seven routes, their verbs and their middleware
     $expected = [
         'classifieds.listings.index' => ['GET', 'inside/classifieds/my-listings', 'index'],
         'classifieds.listings.create' => ['GET', 'inside/classifieds/my-listings/new', 'create'],
         'classifieds.listings.store' => ['POST', 'inside/classifieds/my-listings', 'store'],
         'classifieds.listings.edit' => ['GET', 'inside/classifieds/my-listings/{listing}/edit', 'edit'],
+        'classifieds.listings.remove' => ['GET', 'inside/classifieds/my-listings/{listing}/remove', 'confirmRemoval'],
         'classifieds.listings.update' => ['PUT', 'inside/classifieds/my-listings/{listing}', 'update'],
         'classifieds.listings.destroy' => ['DELETE', 'inside/classifieds/my-listings/{listing}', 'destroy'],
     ];

@@ -4,7 +4,7 @@ It assumes the add-on is installed (see [Installation (README)](https://github.c
 
 ## 1. Open the poster's pages
 
-Sign in on the front end, then visit `/my-listings` on the classifieds site (`inside_classifieds` by default). The page lists the account's own listings, newest first, each with an **Edit** link and a **Remove** button, and a **Post a listing** button. A listing posted from the front end is always saved to `inside_classifieds`, whatever `site` names. A visitor who is not signed in is sent to the front-end login page and brought back afterward.
+Sign in on the front end, then visit `/my-listings` on the classifieds site (`inside_classifieds` by default). The page lists the account's own listings, newest first, each with an **Edit** link and a **Remove** link, and a **Post a listing** button. A visitor who is not signed in is sent to the front-end login page and brought back afterward.
 
 ## 2. Post a listing
 
@@ -26,7 +26,7 @@ An edit does not move the expiration date. New images replace the old set, and t
 
 ## 5. Remove a listing
 
-From `/my-listings`, choose the listing's **Remove** button. The listing is deleted along with its images, and the page confirms it by title.
+From `/my-listings`, choose the listing's **Remove** link. A page names the listing and asks "Remove this listing?". Choose **Remove** and the listing and its images are deleted, and `/my-listings` confirms it by title; choose **Keep it** to go back with the listing unchanged.
 
 ## Go further
 
