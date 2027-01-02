@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8a986aed57e3fab8050d1af269cd22f9",
+    "content-hash": "68ca893a7c65ca2b781f1dc49f9ba857",
     "packages": [
         {
             "name": "ajthinking/archetype",
@@ -14975,16 +14975,16 @@
         },
         {
             "name": "uams-web/patches-statamic-cms",
-            "version": "v1.5.0",
+            "version": "v1.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/patches-statamic-cms.git",
-                "reference": "b94736fd4467d20baa2bb91b60eac98ed4768ef0"
+                "reference": "530ce764882e2ae756ebd6d065148d1b41757d3a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/patches-statamic-cms/zipball/b94736fd4467d20baa2bb91b60eac98ed4768ef0",
-                "reference": "b94736fd4467d20baa2bb91b60eac98ed4768ef0",
+                "url": "https://api.github.com/repos/UAMS-Web/patches-statamic-cms/zipball/530ce764882e2ae756ebd6d065148d1b41757d3a",
+                "reference": "530ce764882e2ae756ebd6d065148d1b41757d3a",
                 "shasum": ""
             },
             "require": {
@@ -14996,8 +14996,14 @@
                     "statamic/cms": {
                         "Add blueprint-aware taxonomy create labels": "vendor/uams-web/patches-statamic-cms/patches/statamic-taxonomy-create-label-blueprint.patch",
                         "Add blueprint-aware collection create labels": "vendor/uams-web/patches-statamic-cms/patches/statamic-collection-create-label-blueprint.patch",
+                        "Leave the application keys out of env and config placeholders (backport of statamic/cms#16221, released in 6.44.3; retire when statamic/cms is upgraded)": "vendor/uams-web/patches-statamic-cms/patches/statamic-placeholder-app-keys.patch",
+                        "Do not statically cache a page rendered with flashed session data, and escape values in form field views (backport of statamic/cms#16227, released in 6.44.3; retire when statamic/cms is upgraded)": "vendor/uams-web/patches-statamic-cms/patches/statamic-static-cache-flashed-data.patch",
+                        "Keep the fields a fieldset builds for field() for the rest of the request, so a field referenced from a fieldset does not build the whole fieldset again (temporary; see UAMS-Web/patches-statamic-cms#78)": "vendor/uams-web/patches-statamic-cms/patches/statamic-fieldset-field-reuse.patch",
                         "Resolve a collection blueprint served from an add-on directory by normalizing the namespace in makeBlueprintFromFile() (temporary; see UAMS-Web/uams-statamic#281; upstream: statamic/cms#15880, statamic/cms#15881)": "vendor/uams-web/patches-statamic-cms/patches/statamic-blueprint-namespace-slash.patch",
-                        "Reset the Stache store's cached file items at the start of warm() so a warm after a query outside a warm does not index from a stale collection (temporary; see UAMS-Web/aether-wordpress-importer#618; upstream: statamic/cms#16022, statamic/cms#16024)": "vendor/uams-web/patches-statamic-cms/patches/statamic-stache-clear-file-items.patch"
+                        "Reset the Stache store's cached file items at the start of warm() so a warm after a query outside a warm does not index from a stale collection (temporary; see UAMS-Web/aether-wordpress-importer#618; upstream: statamic/cms#16022, statamic/cms#16024)": "vendor/uams-web/patches-statamic-cms/patches/statamic-stache-clear-file-items.patch",
+                        "Apply a field's query scopes before the asset browser counts a folder, so the total and page count of the folder view leave out the assets the scopes exclude (temporary; see UAMS-Web/aether-fieldtypes#391; upstream: UAMS-Web/patches-statamic-cms#114, UAMS-Web/patches-statamic-cms#115)": "vendor/uams-web/patches-statamic-cms/patches/statamic-asset-folder-count-query-scopes.patch",
+                        "Pair every Antlers runtime tracer enter with one exit by tracking open entries in TraceManager and closing the entered node in NodeProcessor::reduce() (temporary; see UAMS-Web/uams-statamic#2145; upstream report and pull request: UAMS-Web/patches-statamic-cms#74, UAMS-Web/patches-statamic-cms#75)": "vendor/uams-web/patches-statamic-cms/patches/statamic-antlers-trace-pairing.patch",
+                        "Build the query_scopes option list of the Assets, Entries, Terms, Users and Form fieldtypes only on a Control Panel request, so Scope::all() does not create every registered scope on a front-end request (temporary; see UAMS-Web/uams-statamic#2152; upstream: UAMS-Web/patches-statamic-cms#84, UAMS-Web/patches-statamic-cms#85)": "vendor/uams-web/patches-statamic-cms/patches/statamic-query-scopes-control-panel-only.patch"
                     }
                 }
             },
@@ -15015,7 +15021,8 @@
                 "issues": "https://github.com/UAMS-Web/patches-statamic-cms/issues",
                 "source": "https://github.com/UAMS-Web/patches-statamic-cms"
             },
-            "time": "2026-12-10T20:16:19+00:00"
+            "time": "2027-01-01T15:16:32+00:00",
+            "published-time": "2027-01-01T15:30:44+00:00"
         }
     ],
     "aliases": [],
