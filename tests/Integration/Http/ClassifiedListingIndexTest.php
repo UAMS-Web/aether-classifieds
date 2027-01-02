@@ -94,19 +94,50 @@ it('describes each listing row with its id, link, state and the links to edit an
         'expiration_date' => '2026-08-01',
         'edit_url' => "http://localhost/my-listings/{$id}/edit",
         'delete_url' => "http://localhost/my-listings/{$id}",
+        'remove_url' => "http://localhost/my-listings/{$id}/remove",
     ]])
         ->and($data['create_url'])->toBe('http://localhost/my-listings/new')
         ->and($data['success'])->toBeNull();
 });
 
-it('links each listing row to its page, and its remove form to the listing', function (): void {
+it('links each listing row to its page, and its "Remove" to the confirming page', function (): void {
     $user = posterNamed('ada@example.com', 'Ada Poster');
     $listing = savedListing('Linked lamp', posterIdOf($user));
     $id = listingIdOf($listing);
 
     $this->actingAs($user)->get('/my-listings')->assertOk()
         ->assertSee('<a href="'.mustBeString($listing->url(), 'the listing URL').'">Linked lamp</a>', false)
-        ->assertSee('action="http://localhost/my-listings/'.$id.'"', false);
+        ->assertSee('<a href="http://localhost/my-listings/'.$id.'/remove" aria-label="Remove: Linked lamp">Remove</a>', false)
+        ->assertSee('<a href="http://localhost/my-listings/'.$id.'/edit" aria-label="Edit: Linked lamp">Edit</a>', false)
+        ->assertDontSee('value="DELETE"', false);
+});
+
+it('asks before removing a listing, naming it, and removes nothing by asking', function (): void {
+    $user = posterNamed('ada@example.com', 'Ada Poster');
+    $listing = savedListing('Oak desk', posterIdOf($user));
+    $id = listingIdOf($listing);
+
+    $this->actingAs($user)->get('/my-listings/'.$id.'/remove')->assertOk()
+        ->assertSee('<h1>Remove this listing?</h1>', false)
+        ->assertSee('<strong>Oak desk</strong>', false)
+        ->assertSee('action="http://localhost/my-listings/'.$id.'"', false)
+        ->assertSee('name="_method" value="DELETE"', false)
+        ->assertSee('aria-label="Remove: Oak desk">Remove</button>', false)
+        ->assertSee('href="http://localhost/my-listings">Keep it</a>', false)
+        ->assertHeader('Cache-Control', 'no-store, private');
+
+    expect(listingTitled('Oak desk'))->not->toBeNull();
+});
+
+it("refuses the confirming page for a listing that is not the poster's", function (): void {
+    $user = posterNamed('ada@example.com', 'Ada Poster');
+    $other = posterNamed('bob@example.com', 'Bob Poster');
+    $listing = savedListing('Their desk', posterIdOf($other));
+
+    $this->actingAs($user)->get('/my-listings/'.listingIdOf($listing).'/remove')
+        ->assertForbidden()
+        ->assertDontSee('Their desk');
+    $this->actingAs($user)->get('/my-listings/no-such-listing/remove')->assertNotFound();
 });
 
 it('lists only the classifieds collection, even for entries bound to the same account', function (): void {

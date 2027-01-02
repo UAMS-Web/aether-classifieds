@@ -1,0 +1,26 @@
+{{#
+	@name Confirm Listing Removal
+	@desc Asks the signed-in user to confirm before one of their listings is removed, and changes
+	      nothing by itself. Rendered by `ClassifiedListingController` with `listing_title`,
+	      `delete_url` and `my_listings_url`. It works without JavaScript.
+#}}
+
+{{ partial:layout/article }}
+	{{
+		partial:layout/entry-content
+		content_width="true"
+	}}
+		<div class="classified-remove-listing">
+			<h1>{{ title | entities }}</h1>
+
+			<p><strong>{{ listing_title | entities }}</strong> and its images will be removed for good.</p>
+
+			<form method="POST" action="{{ delete_url }}" class="d-inline">
+				{{ csrf_field }}
+				<input type="hidden" name="_method" value="DELETE">
+				<button class="btn btn-primary" type="submit" aria-label="Remove: {{ listing_title | entities }}">Remove</button>
+			</form>
+			<a class="btn btn-link" href="{{ my_listings_url }}">Keep it</a>
+		</div>
+	{{ /partial:layout/entry-content }}
+{{ /partial:layout/article }}

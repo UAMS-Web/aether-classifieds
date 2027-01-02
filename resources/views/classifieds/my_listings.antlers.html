@@ -2,7 +2,7 @@
 	@name My Classified Listings
 	@desc The signed-in user's own classifieds listings, with links to post a new one
 	      and to edit or remove each (UAMS-Web/uams-statamic-archive#2519). Rendered by `ClassifiedListingController`
-	      with `listings`, `create_url` and `success`.
+	      with `listings`, `create_url` and `success`. "Remove" goes to a page that asks first.
 #}}
 
 {{ partial:layout/article }}
@@ -25,12 +25,8 @@
 						<li class="classified-my-listing mb-3">
 							<a href="{{ url }}">{{ title | entities }}</a>
 							{{ if expiration_date }}<small class="text-muted">Expires {{ expiration_date | civil_date:F j, Y }}</small>{{ /if }}
-							<a href="{{ edit_url }}">Edit</a>
-							<form method="POST" action="{{ delete_url }}" class="d-inline">
-								{{ csrf_field }}
-								<input type="hidden" name="_method" value="DELETE">
-								<button class="btn btn-link p-0" type="submit">Remove</button>
-							</form>
+							<a href="{{ edit_url }}" aria-label="Edit: {{ title | entities }}">Edit</a>
+							<a href="{{ remove_url }}" aria-label="Remove: {{ title | entities }}">Remove</a>
 						</li>
 					{{ /listings }}
 				</ul>
