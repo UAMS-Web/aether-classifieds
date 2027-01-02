@@ -35,7 +35,7 @@
 				<p class="classified-card-price mb-1">${{ price | format_number:2 }}</p>
 			{{ /if }}
 			{{ if date }}
-				<p class="classified-card-date text-muted mb-2"><small>Posted <time datetime="{{ date | format('Y-m-d') }}">{{ date | ap_style_date }}</time></small></p>
+				<p class="classified-card-date text-muted mb-2"><small>Posted <time datetime="{{ date | civil_date }}">{{ date | ap_style_date }}</time></small></p>
 			{{ /if }}
 		</div>
 		<div class="card-footer">
