@@ -58,7 +58,7 @@ class ClassifiedListingWriter
         /** @var Entry $entry */
         $entry = Entries::make();
         $entry->collection('classifieds');
-        $entry->locale('inside_classifieds');
+        $entry->locale(config()->string('classifieds.site'));
         $entry->slug($this->uniqueSlug($title));
         // A new entry is already published; the call states it rather than relying on the default
         // @pest-mutate-ignore: RemoveMethodCall

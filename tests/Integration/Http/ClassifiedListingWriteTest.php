@@ -5,8 +5,11 @@ declare(strict_types=1);
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Statamic\Entries\Collection as StatamicCollection;
 use Statamic\Entries\Entry as StatamicEntry;
+use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
+use Statamic\Facades\Site;
 use UAMSWeb\Aether\Classifieds\Http\Controllers\ClassifiedListingController;
 
 covers(ClassifiedListingController::class);
@@ -169,4 +172,31 @@ it('limits how many listings an account posts per hour, separately from its edit
     $this->actingAs($user)->post('/my-listings', listingSubmission(['title' => 'Third']))->assertTooManyRequests();
 
     expect(listingTitled('Third'))->toBeNull();
+});
+
+it('sends the poster to a page of the site the `classifieds.site` setting names, which loads', function (): void {
+    $user = posterNamed('ada@example.com', 'Ada Poster');
+    // Without multi-site, a collection keeps the default site only, and multi-site needs Pro
+    config()->set('statamic.system.multisite', true);
+    config()->set('statamic.editions.pro', true);
+    Site::setSites([
+        'inside_classifieds' => ['name' => 'Inside Classifieds', 'url' => '/', 'locale' => 'en_US'],
+        'board' => ['name' => 'Board', 'url' => '/board/', 'locale' => 'en_US'],
+    ]);
+    config()->set('classifieds.site', 'board');
+    $collection = mustBe(StatamicCollection::class, Collection::findByHandle('classifieds'), 'the collection');
+    // The host names the listing page's template on its collection
+    $collection->sites(['board']);
+    $collection->routes('/{slug}');
+    $collection->template('classifieds/show');
+    $collection->save();
+
+    $response = $this->actingAs($user)->post('/my-listings', listingSubmission());
+
+    $listing = mustBe(StatamicEntry::class, listingTitled('Oak dresser'), 'the listing');
+    $url = mustBeString($listing->url(), 'the listing URL');
+    expect($listing->locale())->toBe('board')
+        ->and($url)->toStartWith('/board/');
+    $response->assertRedirect($url);
+    $this->get($url)->assertOk()->assertSee('Oak dresser');
 });
