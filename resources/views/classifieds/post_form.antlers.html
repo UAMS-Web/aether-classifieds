@@ -3,7 +3,7 @@
 	@desc The form a signed-in user posts or edits a classifieds listing with (UAMS-Web/uams-statamic-archive#2519).
 	      Rendered by `ClassifiedListingController` with `form_action`, `form_method`
 	      (null for a new listing, `PUT` for an edit), `values`, `categories`,
-	      `form_errors` and `max_images`. Every value is escaped: it is what a visitor
+	      `form_errors`, `field_errors` and `max_images`. Every value is escaped: it is what a visitor
 	      typed, sent back after a failed submission.
 #}}
 
@@ -33,54 +33,63 @@
 
 				<div class="mb-3">
 					<label class="form-label" for="classified-title">Title</label>
-					<input class="form-control" id="classified-title" type="text" name="title" value="{{ values:title | entities }}" maxlength="200" required>
+					<input class="form-control" id="classified-title" type="text" name="title" value="{{ values:title | entities }}" maxlength="200"{{ if field_errors:title }} aria-invalid="true" aria-describedby="classified-title-error"{{ /if }} required>
+					{{ if field_errors:title }}<div class="invalid-feedback d-block" id="classified-title-error">{{ field_errors:title | entities }}</div>{{ /if }}
 				</div>
 
 				<div class="mb-3">
 					<label class="form-label" for="classified-description">Description</label>
-					<textarea class="form-control" id="classified-description" name="description" rows="8" maxlength="10000">{{ values:description | entities }}</textarea>
+					<textarea class="form-control" id="classified-description" name="description" rows="8" maxlength="10000"{{ if field_errors:description }} aria-invalid="true" aria-describedby="classified-description-error"{{ /if }}>{{ values:description | entities }}</textarea>
+					{{ if field_errors:description }}<div class="invalid-feedback d-block" id="classified-description-error">{{ field_errors:description | entities }}</div>{{ /if }}
 				</div>
 
 				<div class="mb-3">
 					<label class="form-label" for="classified-price">Price in dollars</label>
-					<input class="form-control" id="classified-price" type="number" name="price" min="0" step="0.01" value="{{ values:price | entities }}">
-					<div class="form-text">Leave blank, or enter 0, when a price does not apply. Neither is shown.</div>
+					<input class="form-control" id="classified-price" type="number" name="price" min="0" step="0.01" value="{{ values:price | entities }}"{{ if field_errors:price }} aria-invalid="true" aria-describedby="classified-price-help classified-price-error"{{ else }} aria-describedby="classified-price-help"{{ /if }}>
+					<div class="form-text" id="classified-price-help">Leave blank, or enter 0, when a price does not apply. Neither is shown.</div>
+					{{ if field_errors:price }}<div class="invalid-feedback d-block" id="classified-price-error">{{ field_errors:price | entities }}</div>{{ /if }}
 				</div>
 
 				<fieldset class="mb-3">
 					<legend class="form-label">Categories</legend>
 					{{ categories }}
 						<div class="form-check">
-							<input class="form-check-input" id="classified-category-{{ slug | entities }}" type="checkbox" name="classified_categories[]" value="{{ slug | entities }}"{{ if selected }} checked{{ /if }}>
+							<input class="form-check-input" id="classified-category-{{ slug | entities }}" type="checkbox" name="classified_categories[]" value="{{ slug | entities }}"{{ if selected }} checked{{ /if }}{{ if field_errors:classified_categories }} aria-invalid="true" aria-describedby="classified-categories-error"{{ /if }}>
 							<label class="form-check-label" for="classified-category-{{ slug | entities }}">{{ title | entities }}</label>
 						</div>
 					{{ /categories }}
+					{{ if field_errors:classified_categories }}<div class="invalid-feedback d-block" id="classified-categories-error">{{ field_errors:classified_categories | entities }}</div>{{ /if }}
 				</fieldset>
 
 				<div class="mb-3">
 					<label class="form-label" for="classified-images">Images</label>
-					<input class="form-control" id="classified-images" type="file" name="images[]" accept="image/jpeg,image/png,image/gif,image/webp" multiple>
-					<div class="form-text">Up to {{ max_images }} images. The first is shown on the listing card.{{ if form_method }} Uploading new images replaces the current ones.{{ /if }}</div>
+					<input class="form-control" id="classified-images" type="file" name="images[]" accept="image/jpeg,image/png,image/gif,image/webp"{{ if field_errors:images }} aria-invalid="true" aria-describedby="classified-images-help classified-images-error"{{ else }} aria-describedby="classified-images-help"{{ /if }} multiple>
+					<div class="form-text" id="classified-images-help">Up to {{ max_images }} images. The first is shown on the listing card.{{ if form_method }} Uploading new images replaces the current ones.{{ /if }}</div>
+					{{ if field_errors:images }}<div class="invalid-feedback d-block" id="classified-images-error">{{ field_errors:images | entities }}</div>{{ /if }}
 				</div>
 
 				<div class="mb-3">
 					<label class="form-label" for="classified-contact-name">Contact name</label>
-					<input class="form-control" id="classified-contact-name" type="text" name="contact_name" value="{{ values:contact_name | entities }}" maxlength="200" required>
+					<input class="form-control" id="classified-contact-name" type="text" name="contact_name" value="{{ values:contact_name | entities }}" maxlength="200" autocomplete="name"{{ if field_errors:contact_name }} aria-invalid="true" aria-describedby="classified-contact-name-error"{{ /if }} required>
+					{{ if field_errors:contact_name }}<div class="invalid-feedback d-block" id="classified-contact-name-error">{{ field_errors:contact_name | entities }}</div>{{ /if }}
 				</div>
 
 				<div class="mb-3">
 					<label class="form-label" for="classified-contact-email">Contact email</label>
-					<input class="form-control" id="classified-contact-email" type="email" name="contact_email" value="{{ values:contact_email | entities }}" maxlength="200" required>
+					<input class="form-control" id="classified-contact-email" type="email" name="contact_email" value="{{ values:contact_email | entities }}" maxlength="200" autocomplete="email"{{ if field_errors:contact_email }} aria-invalid="true" aria-describedby="classified-contact-email-error"{{ /if }} required>
+					{{ if field_errors:contact_email }}<div class="invalid-feedback d-block" id="classified-contact-email-error">{{ field_errors:contact_email | entities }}</div>{{ /if }}
 				</div>
 
 				<div class="mb-3">
 					<label class="form-label" for="classified-contact-phone">Contact phone</label>
-					<input class="form-control" id="classified-contact-phone" type="tel" name="contact_phone" value="{{ values:contact_phone | entities }}" maxlength="50">
+					<input class="form-control" id="classified-contact-phone" type="tel" name="contact_phone" value="{{ values:contact_phone | entities }}" maxlength="50" autocomplete="tel"{{ if field_errors:contact_phone }} aria-invalid="true" aria-describedby="classified-contact-phone-error"{{ /if }}>
+					{{ if field_errors:contact_phone }}<div class="invalid-feedback d-block" id="classified-contact-phone-error">{{ field_errors:contact_phone | entities }}</div>{{ /if }}
 				</div>
 
 				<div class="mb-3">
 					<label class="form-label" for="classified-location">Location</label>
-					<input class="form-control" id="classified-location" type="text" name="location" value="{{ values:location | entities }}" maxlength="200">
+					<input class="form-control" id="classified-location" type="text" name="location" value="{{ values:location | entities }}" maxlength="200"{{ if field_errors:location }} aria-invalid="true" aria-describedby="classified-location-error"{{ /if }}>
+					{{ if field_errors:location }}<div class="invalid-feedback d-block" id="classified-location-error">{{ field_errors:location | entities }}</div>{{ /if }}
 				</div>
 
 				<button class="btn btn-primary" type="submit">{{ if form_method }}Save changes{{ else }}Post listing{{ /if }}</button>
